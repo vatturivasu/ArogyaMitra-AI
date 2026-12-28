@@ -1,3 +1,7 @@
+import Assistant from './pages/Assistant';
+import Analytics from './pages/Analytics';
+import {useApp} from './context/ThemeLangContext';
+import './workspace.css';
 import DocumentLab from './pages/DocumentLab';
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
@@ -15,6 +19,13 @@ const PrivateRoute = ({ children }) => {
   return token ? children : <Navigate to="/login" />;
 };
 
+function Footer(){
+  const {lang}=useApp();
+  return <footer><span>ArogyaMitra AI · {lang==='te'?'విద్యార్థి ప్రాజెక్ట్':'Student project'}</span>
+    <a href="https://github.com/vatturivasu/ArogyaMitra-AI" target="_blank" rel="noreferrer">{lang==='te'?'గిట్‌హబ్‌లో చూడండి':'View on GitHub'} ↗</a>
+  </footer>;
+}
+
 const App = () => {
   return (
     <ThemeLangProvider>
@@ -23,6 +34,8 @@ const App = () => {
           <Navbar />
           <main className="main-content">
             <Routes>
+              <Route path="/assistant" element={<PrivateRoute><Assistant /></PrivateRoute>} />
+              <Route path="/analytics" element={<PrivateRoute><Analytics /></PrivateRoute>} />
               <Route path="/documents" element={<PrivateRoute><DocumentLab /></PrivateRoute>} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
@@ -60,9 +73,7 @@ const App = () => {
               />
             </Routes>
           </main>
-          <footer><span>ArogyaMitra AI · Student project</span>
-            <a href="https://github.com/vatturivasu/ArogyaMitra-AI" target="_blank" rel="noreferrer">View on GitHub ↗</a>
-          </footer>
+          <Footer/>
         </div>
       </Router>
     </ThemeLangProvider>

@@ -1,3 +1,4 @@
+import {labels,paths} from '../portal';
 import React from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/ThemeLangContext';
@@ -13,6 +14,7 @@ const Navbar = () => {
   const handleLogout = () => {
     setExpanded(false);
     localStorage.removeItem('token');
+    for(const key of ['activity','recent','bookmarks'])sessionStorage.removeItem(key);
     navigate('/login');
   };
 
@@ -23,8 +25,7 @@ const Navbar = () => {
       </Link>
       
       {token && <div id="pages" className="nav-links" data-expanded={expanded}>
-        {[['/','home'],['/guidance','healthGuidance'],['/documents','Document Lab'],['/schemes','schemes'],['/centers','centers']].map(([path,key]) =>
-          <NavLink onClick={()=>setExpanded(false)} to={path} key={path}>{key==='healthGuidance' ? {en:'Health library',te:'ఆరోగ్య గ్రంథాలయం',hi:'स्वास्थ्य पुस्तकालय'}[lang] : t(key)}</NavLink>)}
+        {paths.map((path,i)=><NavLink to={path} key={path} onClick={()=>setExpanded(false)}>{labels[lang][i]}</NavLink>)}
       </div>}
       <div className="nav-controls">
         <select 

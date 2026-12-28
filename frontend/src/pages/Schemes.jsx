@@ -102,7 +102,7 @@ const Schemes = () => {
   return (
     <div>
       <h2 style={{ color: 'var(--primary-color)', marginBottom: '1.5rem' }}>{t('schemes')}</h2>
-      <p className="notice">This demo uses sample eligibility rules. Confirm eligibility with the scheme provider.</p>
+      <p className="notice">{lang==='te'?'ఇవి నమూనా నిబంధనలు. పథకం అధికారులతో అర్హత నిర్ధారించుకోండి.':'This demo uses sample eligibility rules. Confirm eligibility with the scheme provider.'}</p>
 
       <div className="auth-container" style={{ margin: '0 0 2rem 0', maxWidth: '100%', padding: '1.5rem' }}>
         <h3 style={{ marginBottom: '1rem', color: 'var(--secondary-color)' }}>{currentUI.find}</h3>
@@ -163,8 +163,8 @@ const Schemes = () => {
               return (
                 <div key={scheme.id} className="list-item">
                   <h3 style={{ color: 'var(--primary-color)' }}>{trans.name}</h3>
-                  <p style={{ margin: '0.5rem 0' }}><strong>Eligibility:</strong> {trans.eligibility}</p>
-                  <p><strong>Benefits:</strong> {trans.benefits}</p>
+                  <p style={{ margin: '0.5rem 0' }}><strong>{lang==='te'?'అర్హత':'Eligibility:'}</strong> {trans.eligibility}</p>
+                  <p><strong>{lang==='te'?'ప్రయోజనాలు':'Benefits:'}</strong> {trans.benefits}</p>
                 </div>
               );
             })

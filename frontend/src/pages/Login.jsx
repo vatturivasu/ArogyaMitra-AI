@@ -8,7 +8,7 @@ const DEMO_USER = 'demo';
 const DEMO_PASS = 'demo123';
 
 const Login = () => {
-  const { t } = useApp();
+  const { t, lang } = useApp();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -37,11 +37,11 @@ const Login = () => {
   return (
     <div className="landing">
       <div><Welcome onStart={() => handleDemoLogin()}/>
-      <button className="lab-entry" onClick={()=>handleDemoLogin('/documents')}>Explore Document Lab ↗</button></div>
+      <button className="lab-entry" onClick={()=>handleDemoLogin('/documents')}>{lang==='te'?'పత్ర విశ్లేషణ ↗':'Explore Document Lab ↗'}</button></div>
       <div className="auth-container">
       <h2>{t('login')}</h2>
       {error && <p style={{ color: 'red', marginBottom: '1rem', textAlign: 'center' }}>{error}</p>}
-      <small className="notice">Demo account only. Credentials stay in this browser as plain text. Use a made-up password.</small>
+      <small className="notice">{lang==='te'?'నమూనా ఖాతా మాత్రమే. వివరాలు ఈ బ్రౌజర్‌లో సాధారణ పాఠ్యంగా ఉంటాయి. కల్పిత పాస్‌వర్డ్ వాడండి.':'Demo account only. Credentials stay in this browser as plain text. Use a made-up password.'}</small>
       <form onSubmit={handleLogin}>
         <div className="form-group">
           <label htmlFor="username">{t('username')}</label>
@@ -65,7 +65,7 @@ const Login = () => {
       </form>
 
       <p style={{ textAlign: 'center', marginTop: '1.5rem' }}>
-        Don't have an account?{' '}
+        {lang==='te'?'ఖాతా లేదా?':"Don't have an account?"}{' '}
         <Link to="/signup" style={{ color: 'var(--secondary-color)' }}>{t('signup')}</Link>
       </p>
     </div></div>
