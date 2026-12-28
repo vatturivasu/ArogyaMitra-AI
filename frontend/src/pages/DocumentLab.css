@@ -1,0 +1,16 @@
+.lab { overflow-wrap:anywhere }
+.lab .workspace { align-items:start }
+.lab p,.lab small,.lab details { margin:12px 0 }
+.lab textarea { display:block; width:100%; resize:vertical; min-height:88px; background:var(--bg); color:var(--ink); font:inherit; border:1px solid var(--border); border-radius:12px; padding:12px; margin:12px 0 }
+.lab aside textarea { min-height:240px; font-size:.92rem }
+.lab .upload,.lab-actions { display:flex; gap:10px; align-items:center; color:var(--primary-color); font-weight:700 }
+.lab-actions { justify-content:space-between; flex-wrap:wrap }
+.lab .upload { position:relative; border:1px dashed var(--primary-color); padding:14px; border-radius:12px; justify-content:center }
+.lab .upload input { position:absolute; inset:0; opacity:0; cursor:pointer }
+.lab .upload:focus-within {outline:3px solid #e79a2c}
+.lab article { margin-top:22px; padding-top:22px; border-top:1px solid var(--border) }
+.lab blockquote { margin:12px 0; background:var(--soft); border-left:3px solid var(--primary-color); padding:12px 14px; font-size:.93rem }
+.lab .generated { color:var(--ink); white-space:pre-wrap }
+.lab [role=alert] { border-left:4px solid #e79a2c; padding-left:12px }
+.lab-entry { margin-top:16px; display:flex; gap:10px; align-items:center; font-weight:700 }
+@media (max-width:1150px){.navbar {flex-wrap:wrap}.nav-links{width:100%;order:3;overflow:auto}}

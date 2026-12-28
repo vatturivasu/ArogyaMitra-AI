@@ -8,6 +8,8 @@ export default function Home() {
   const navigate = useNavigate();
   return <>
     <Welcome onStart={() => navigate('/guidance')} />
+    <Link className="service" style={{marginTop:20}} to="/documents"><span className="tile"><FileText size={25}/></span>
+      <div><h2>Document Lab</h2><p>Ask questions about a sample campaign report and inspect the evidence behind each answer.</p></div><ArrowRight size={20}/></Link>
     <div className="services">
       {[[FileText,'schemes'],[MapPin,'centers']].map(([Icon,key]) =>
         <Link className="service" to={'/'+key} key={key}>
