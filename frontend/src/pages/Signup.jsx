@@ -4,7 +4,7 @@ import axios from 'axios';
 import { useApp } from '../context/ThemeLangContext';
 
 const Signup = () => {
-  const { t } = useApp();
+  const { t, lang } = useApp();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -28,7 +28,7 @@ const Signup = () => {
     <div className="auth-container">
       <h2>{t('signup')}</h2>
       {error && <p style={{ color: 'red', marginBottom: '1rem', textAlign: 'center' }}>{error}</p>}
-      <small className="notice">Demo account only. Credentials stay in this browser as plain text. Use a made-up password.</small>
+      <small className="notice">{lang==='te'?'నమూనా ఖాతా మాత్రమే. వివరాలు ఈ బ్రౌజర్‌లో సాధారణ పాఠ్యంగా ఉంటాయి. కల్పిత పాస్‌వర్డ్ వాడండి.':'Demo account only. Credentials stay in this browser as plain text. Use a made-up password.'}</small>
       <form onSubmit={handleSignup}>
         <div className="form-group">
           <label htmlFor="username">{t('username')}</label>
@@ -51,7 +51,7 @@ const Signup = () => {
         <button type="submit" className="btn-primary">{t('signup')}</button>
       </form>
       <p style={{ textAlign: 'center', marginTop: '1.5rem' }}>
-        Already have an account? <Link to="/login" style={{ color: 'var(--secondary-color)' }}>{t('login')}</Link>
+        {lang==='te'?'ఖాతా ఉందా?':'Already have an account?'} <Link to="/login" style={{ color: 'var(--secondary-color)' }}>{t('login')}</Link>
       </p>
     </div>
   );

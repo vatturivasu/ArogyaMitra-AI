@@ -4,15 +4,27 @@ A searchable health library and a separate document analysis workspace built wit
 
 ## Health library
 
-Home and Health library share a searchable English MedlinePlus catalogue. Try “What causes asthma?” or “Diabetes symptoms”. Select a section to change the displayed excerpt. The original three-topic classifier remains available through the API only.
+Home links to separate tools and lists bookmarks and recent topics in session storage. Health library searches the English MedlinePlus catalogue. Try “What causes asthma?” or “Diabetes symptoms”. Select a section to change the displayed excerpt. The original three-topic classifier remains available through the API only.
 
 The server downloads the latest compressed English/Spanish health topic XML listed at https://medlineplus.gov/xml.html, extracts English entries, and caches the result per worker for 12 hours. A failed refresh retains the previous catalogue. The first load requires outbound HTTPS access to medlineplus.gov. GET /library/topics supplies titles, synonyms and the snapshot date. GET /library/topics/{id} supplies article sections. The React search runs locally. Only the requested ID is sent to this API, which may appear in access logs. No user query goes to Gemini for this feature.
 
 Search uses words and phrases, selected Telugu and Hindi aliases and section-heading matches. Results are formatted excerpts from MedlinePlus.gov, US National Library of Medicine. They are general educational resources, not diagnosis, individualized treatment, emergency triage or a complete answer to every query. US-specific information may not apply locally. Test with python -m unittest test_health_library from backend and node --test frontend/topicSearch.test.mjs from the project root.
 
+### Translation and speech
+
+Choose తెలుగు, open the library, select ఆస్తమా కారణాలు and tap వినండి. POST /library/translate resolves public topic IDs and translates visible titles or the selected section with Gemini. Translations are cached, may contain errors and are labelled with a link to the original. Unsupported searches may need the English name. If the API or quota is unavailable, retry or use the English original. The A–Z index follows English source names.
+
+The reader tries a matching device voice, then GET /tts for public excerpts. This sends text to Google and can leave text in URL logs. For generated answers the server fallback requires a separate click. Use public examples only. Microphone access and available speech engines depend on the browser.
+
+## AI assistant and analytics
+
+POST /assistant streams Gemini responses as newline-delimited JSON for public study and business examples. It sends the previous exchange for follow-ups. The keyword screen and model instructions cannot guarantee filtering. Both new endpoints require the same Gemini settings as Document Lab and share a per-worker request limit. Test with python -m unittest test_workspace from backend. These tests mock Gemini.
+
+Analytics shows the last 100 assistant and document requests in this tab. Token counts omit embeddings and catalogue translations. Signing out clears metrics, bookmarks and recent topics.
+
 ## Document Lab
 
-Choose **Explore Document Lab** on the login page. The separate /documents route uses a fictional advertising report, or public non-medical PDF, TXT, CSV or Markdown files. The original prevention demo is unchanged.
+Enter as a guest and choose Document Lab. Select one or two files with up to 16,000 combined characters including labels. Two files share one retrieval pool, so verify that evidence covers both before drawing comparisons. The separate /documents route uses a fictional advertising report, or public non-medical PDF, TXT, CSV or Markdown files. The original prevention demo is unchanged.
 
 1. Check Generate with Gemini and select the cost-per-order question. Expect Video at ₹400 versus Search at ₹500, a ₹100 difference.
 2. Ask "How will its budget change?" with the previous question included. Inspect the June passage. Only the last question carries over, not the previous answer.

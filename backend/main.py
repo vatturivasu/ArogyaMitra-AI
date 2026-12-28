@@ -11,6 +11,7 @@ import models, schemas, database
 from ai_service import router
 from document_lab import router as lab_router
 from health_library import router as health_router
+from workspace_ai import router as workspace_router
 from database import engine
 
 models.Base.metadata.create_all(bind=engine)
@@ -86,6 +87,7 @@ def login(user: schemas.UserCreate, db: Session = Depends(database.get_db)):
 app.include_router(router)
 app.include_router(lab_router)
 app.include_router(health_router)
+app.include_router(workspace_router)
 
 @app.get("/schemes", response_model=list[schemas.SchemeResponse])
 def get_schemes(db: Session = Depends(database.get_db)):
