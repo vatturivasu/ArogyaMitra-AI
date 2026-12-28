@@ -14,7 +14,7 @@ class Library(unittest.TestCase):
             z.writestr("sample.xml", """<health-topics>
             <health-topic title="Asthma" id="1" url="https://medlineplus.gov/asthma.html" language="English">
             <also-called>Bronchial asthma</also-called>
-            <full-summary>&lt;h2&gt;What is asthma?&lt;/h2&gt;&lt;p&gt;Sample paragraph.&lt;/p&gt;</full-summary>
+            <full-summary>&lt;h2&gt;What is asthma?&lt;/h2&gt;&lt;p&gt;Sample paragraph.&lt;/p&gt;&lt;h2&gt;How is asthma diagnosed?&lt;/h2&gt;&lt;p&gt;Example.&lt;/p&gt;</full-summary>
             </health-topic><health-topic language="Spanish"/></health-topics>""")
         parsed = h.parse(buf.getvalue(),"2026-12-26")
         app = FastAPI()
@@ -22,6 +22,7 @@ class Library(unittest.TestCase):
         client = TestClient(app)
         with patch.object(h, "catalog", return_value=parsed):
             rows = client.get("/library/topics").json()["topics"]
+            self.assertTrue(rows[0]["diagnosis"])
             self.assertEqual(len(rows),1)
             self.assertEqual(rows[0]["aliases"],["Bronchial asthma"])
             article = client.get("/library/topics/1").json()

@@ -1,7 +1,7 @@
 import {useTranslation} from './useTranslation';
 import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
-import {ArrowUpRight,BookOpen,MessagesSquare,Files,ChartColumn,MapPin,Landmark} from 'lucide-react';
+import {ArrowUpRight,BookOpen,Stethoscope,FlaskConical,ClipboardList,MapPin,Landmark} from 'lucide-react';
 import {useApp} from '../context/ThemeLangContext';
 import {words,server,labels,paths,saved} from '../portal';
 
@@ -12,15 +12,15 @@ export default function Home(){
   const missing=[...new Set([...saved('bookmarks'),...saved('recent')].filter(r=>!r[lang]).map(r=>r.id))];
   const localized=useTranslation(lang,missing);
   const cards=[
-    [2,MessagesSquare,w('Explore a study or business question with Gemini.','చదువు లేదా వ్యాపారం గురించి జెమినీని అడగండి.','पढ़ाई या व्यापार के बारे में पूछें।')],
-    [1,BookOpen,w('Search public health articles and listen in your language.','ఆరోగ్య వ్యాసాలను మీ భాషలో చదవండి, వినండి.','स्वास्थ्य लेख पढ़ें और सुनें।')],
-    [3,Files,w('Compare public documents and check supporting quotes.','పత్రాలను పోల్చి ఆధారాలను పరిశీలించండి.','दस्तावेज़ों की तुलना करें।')],
-    [4,ChartColumn,w('Inspect requests, tokens and response time.','అభ్యర్థనలు, టోకెన్లు, స్పందన సమయం చూడండి.','अनुरोध और समय देखें।')],
-    [5,Landmark,w('Explore sample eligibility rules.','నమూనా అర్హత నిబంధనలు చూడండి.','पात्रता के उदाहरण देखें।')],
+    [2,Stethoscope,w('See how doctors diagnose a condition.','వైద్యులు వ్యాధిని ఎలా నిర్ధారిస్తారో తెలుసుకోండి.','जानें कि डॉक्टर बीमारी कैसे पहचानते हैं।')],
+    [1,BookOpen,w('Read or listen to public health articles.','ఆరోగ్య వ్యాసాలను చదవండి లేదా వినండి.','स्वास्थ्य लेख पढ़ें या सुनें।')],
+    [3,FlaskConical,w('Understand common tests and lab reports.','వైద్య పరీక్షలు, రిపోర్టుల గురించి తెలుసుకోండి.','आम जाँच और रिपोर्ट समझें।')],
+    [4,ClipboardList,w('Prepare questions for your appointment.','వైద్యుడిని అడగాల్సిన ప్రశ్నలు సిద్ధం చేసుకోండి.','डॉक्टर से पूछने के लिए सवाल चुनें।')],
+    [5,Landmark,w('Find official health benefit portals.','ఆరోగ్య పథకాల అధికారిక వెబ్‌సైట్లు చూడండి.','स्वास्थ्य योजना की आधिकारिक साइट देखें।')],
     [6,MapPin,w('Find clinics near you.','సమీప ఆసుపత్రులను కనుగొనండి.','नजदीकी अस्पताल खोजें।')]
   ];
-  return <><span className="kicker">{w('Workspace','మీ కార్యస్థలం','कार्यक्षेत्र')}</span>
-    <h1 className="heading">{w('What would you like to do?','మీరు ఏం చేయాలనుకుంటున్నారు?','आप क्या करना चाहते हैं?')}</h1>
+  return <><span className="kicker">{w('Community health','సమాజ ఆరోగ్యం','सामुदायिक स्वास्थ्य')}</span>
+    <h1 className="heading">{w('Health information in your language','మీ భాషలో ఆరోగ్య సమాచారం','आपकी भाषा में स्वास्थ्य जानकारी')}</h1>
     <div className="hub">{cards.map(([i,Icon,desc])=><Link key={i} to={paths[i]}>
       <Icon/><h2>{labels[lang][i]}</h2><p>{desc}</p>
       {i===1&&count&&<strong>{count.toLocaleString()} {w('topics','అంశాలు','विषय')}</strong>}<ArrowUpRight size={18}/></Link>)}</div>

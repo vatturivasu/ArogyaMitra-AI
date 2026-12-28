@@ -1,4 +1,4 @@
-"""Opt-in text assistant and public catalogue localization."""
+"""Public catalogue localization only."""
 import json
 import os
 import re
@@ -7,10 +7,10 @@ from typing import Literal
 
 import httpx
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import StreamingResponse
+
 from pydantic import BaseModel, Field
 
-from document_lab import API, RESTRICTED
+
 from health_library import catalog
 from providers import reserve
 
@@ -18,7 +18,7 @@ router = APIRouter()
 languages = {"te": "Telugu", "hi": "Hindi", "en": "English"}
 
 
-def target(stream=False):
+def target():
     model = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
     key = os.getenv("GEMINI_API_KEY", "").strip()
     if (not key or os.getenv("ENABLE_LLM") != "1" or
@@ -27,8 +27,8 @@ def target(stream=False):
         raise HTTPException(503, "Gemini unavailable")
     if not reserve():
         raise HTTPException(429, "Demo quota")
-    action = "streamGenerateContent?alt=sse" if stream else "generateContent"
-    return API + model + ":" + action, {"x-goog-api-key":key}
+    API = "https://generativelanguage.googleapis.com/v1beta/models/"
+    return API + model + ":generateContent", {"x-goog-api-key":key}
 
 
 class Translation(BaseModel):
@@ -83,53 +83,3 @@ def localize(q: Translation):
     return {"strings":translate(q.language,tuple(strings))}
 
 
-class Chat(BaseModel):
-    language: Literal["en","hi","te"]
-    question: str = Field(min_length=1,max_length=800,pattern=r"\S")
-    previous: str = Field(default="",max_length=800)
-    reply: str = Field(default="",max_length=4000)
-
-
-def events(url, headers, body):
-    tokens = None
-    seen = False
-    try:
-        with httpx.stream("POST",url,headers=headers,json=body,timeout=25) as response:
-            response.raise_for_status()
-            for line in response.iter_lines():
-                if not line.startswith("data:"):
-                    continue
-                data = json.loads(line[5:])
-                tokens = data.get("usageMetadata",{}).get("totalTokenCount",tokens)
-                for candidate in data.get("candidates",[])[:1]:
-                    if candidate.get("finishReason") in ("SAFETY","BLOCKLIST","PROHIBITED_CONTENT"):
-                        raise ValueError()
-                    for part in candidate.get("content",{}).get("parts",[]):
-                        if part.get("text") and not part.get("thought"):
-                            seen = True
-                            yield json.dumps({"text":part["text"]})+"\n"
-        if not seen:
-            raise ValueError()
-        yield json.dumps({"done":True,"tokens":tokens})+"\n"
-    except (httpx.HTTPError,ValueError,AttributeError,TypeError):
-        yield '{"error":true}\n'
-
-
-@router.post("/assistant")
-def assistant(q: Chat):
-    if RESTRICTED.search(" ".join([q.previous,q.reply,q.question])) or re.search(
-            "diagnos|health advice|చికిత్స|జ్వరం|లక్షణ|लक्षण|बीमारी|बुखार",q.question,re.I):
-        raise HTTPException(422,"Outside scope")
-    url,headers=target(True)
-    turns=[]
-    if q.previous and q.reply:
-        turns=[{"role":"user","parts":[{"text":q.previous}]},
-               {"role":"model","parts":[{"text":q.reply}]}]
-    turns.append({"role":"user","parts":[{"text":q.question}]})
-    prompt=("You are a study and business analysis assistant. Reply concisely in plain "+
-            languages[q.language]+". Decline clinical, health or sensitive personal questions "
-            "in every language and direct users to the health library for general information. "
-            "Do not claim access to files or live facts. Never invent sources.")
-    return StreamingResponse(events(url,headers,{"systemInstruction":{"parts":[{"text":prompt}]},
-        "contents":turns,"generationConfig":{"maxOutputTokens":1400}}),
-        media_type="application/x-ndjson",headers={"Cache-Control":"no-store","X-Accel-Buffering":"no"})

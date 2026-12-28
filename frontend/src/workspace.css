@@ -14,3 +14,15 @@
 .nav-links a{font-size:.83rem;padding:9px}
 @media(max-width:1300px){.navbar{flex-wrap:wrap}.nav-links{order:3;width:100%;overflow:auto}}
 :lang(te) .nav-links a,:lang(te) button,:lang(te) .heading,:lang(te) .lib-head h1{letter-spacing:normal;line-height:1.65}
+.care{max-width:800px;margin:auto}
+.care details,.visit{display:block;padding:18px 0;border-bottom:1px solid var(--border);line-height:1.75}
+.care summary{cursor:pointer;font-size:1.12rem;font-weight:600;color:var(--primary-color)}
+.care .panel,.care p,.care>a,.diagnosis-note{display:block;margin:18px 0}
+.care input{width:auto;margin-right:12px;accent-color:var(--primary-color)}
+.diagnosis-note{max-width:780px;line-height:1.75}
+:lang(te) .library h2,:lang(te) .lib-head h1,:lang(te) .library h3{letter-spacing:normal;line-height:1.6}
+@media print{nav,footer,.visit,.care>p,.care button{display:none!important}}
+.care-guide{margin-top:20px}
+.care .panel h2{margin:0 0 14px}
+:lang(te) .care,:lang(te) .library{overflow-wrap:anywhere}
+.browse-guide{color:var(--primary-color);font-weight:600;margin-top:20px;text-decoration:underline;text-underline-offset:4px}

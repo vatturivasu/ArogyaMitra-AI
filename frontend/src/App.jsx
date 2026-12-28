@@ -21,7 +21,7 @@ const PrivateRoute = ({ children }) => {
 
 function Footer(){
   const {lang}=useApp();
-  return <footer><span>ArogyaMitra AI · {lang==='te'?'విద్యార్థి ప్రాజెక్ట్':'Student project'}</span>
+  return <footer><span>ArogyaMitra AI · {lang==='te'?'ఆరోగ్య సమాచారం':'Health information'}</span>
     <a href="https://github.com/vatturivasu/ArogyaMitra-AI" target="_blank" rel="noreferrer">{lang==='te'?'గిట్‌హబ్‌లో చూడండి':'View on GitHub'} ↗</a>
   </footer>;
 }
@@ -35,8 +35,10 @@ const App = () => {
           <main className="main-content">
             <Routes>
               <Route path="/assistant" element={<PrivateRoute><Assistant /></PrivateRoute>} />
-              <Route path="/analytics" element={<PrivateRoute><Analytics /></PrivateRoute>} />
-              <Route path="/documents" element={<PrivateRoute><DocumentLab /></PrivateRoute>} />
+              <Route path="/analytics" element={<Navigate replace to="/visit"/>}/>
+              <Route path="/visit" element={<PrivateRoute><Analytics /></PrivateRoute>} />
+              <Route path="/documents" element={<Navigate replace to="/tests"/>}/>
+              <Route path="/tests" element={<PrivateRoute><DocumentLab /></PrivateRoute>} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route 
