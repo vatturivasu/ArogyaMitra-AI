@@ -3,6 +3,14 @@
 A multilingual prevention information demo built with React, FastAPI and SQLite.
 Try the same question in Telugu, Hindi and English, inspect the source and compare local retrieval with optional Gemini or OpenAI function calling.
 
+## Health library
+
+Health Guidance opens a searchable English MedlinePlus catalogue. Try “What causes asthma?” or “Diabetes symptoms”. Select a section to change the displayed excerpt. The other tab preserves the original three multilingual Gemini prevention examples.
+
+The server downloads the latest compressed English/Spanish health topic XML listed at https://medlineplus.gov/xml.html, extracts English entries, and caches the result per worker for 12 hours. A failed refresh retains the previous catalogue. The first load requires outbound HTTPS access to medlineplus.gov. GET /library/topics supplies titles, synonyms and the snapshot date. GET /library/topics/{id} supplies article sections. The React search runs locally. Only the requested ID is sent to this API, which may appear in access logs. No user query goes to Gemini for this feature.
+
+Search uses words and phrases, selected Telugu and Hindi aliases and section-heading matches. Results are formatted excerpts from MedlinePlus.gov, US National Library of Medicine. They are general educational resources, not diagnosis, individualized treatment, emergency triage or a complete answer to every query. US-specific information may not apply locally. Test with python -m unittest test_health_library from backend and node --test frontend/topicSearch.test.mjs from the project root.
+
 ## Document Lab
 
 Choose **Try Document Lab** on the login page. The separate /documents route uses a fictional advertising report, or public non-medical PDF, TXT, CSV or Markdown files. The original prevention demo is unchanged.
