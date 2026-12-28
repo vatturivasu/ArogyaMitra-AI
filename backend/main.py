@@ -7,7 +7,8 @@ import bcrypt
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-import models, schemas, database, ai_service
+import models, schemas, database
+from ai_service import router
 from database import engine
 
 models.Base.metadata.create_all(bind=engine)
@@ -80,10 +81,7 @@ def login(user: schemas.UserCreate, db: Session = Depends(database.get_db)):
     # In a real app, generate a JWT. Returning a dummy token here.
     return {"access_token": user.username + "_token", "token_type": "bearer"}
 
-@app.post("/health-query")
-def health_query(query: schemas.QueryInput):
-    advice = ai_service.process_health_query(query.text, query.language)
-    return {"response": advice}
+app.include_router(router)
 
 @app.get("/schemes", response_model=list[schemas.SchemeResponse])
 def get_schemes(db: Session = Depends(database.get_db)):

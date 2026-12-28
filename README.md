@@ -1,95 +1,50 @@
 # ArogyaMitra AI
 
-ArogyaMitra AI is a multilingual, voice-enabled healthcare assistant web application designed for tribal and rural communities.
+A multilingual prevention information demo built with React, FastAPI and SQLite.
+Try the same question in Telugu, Hindi and English, inspect the source and compare local retrieval with optional OpenAI function calling.
 
-## Architecture
-- **Frontend**: React (Vite), Vanilla CSS (Tribal Theme), Context API
-- **Backend**: FastAPI (Python), SQLite
-- **AI Processing**: Simulated STT & RAG/LLM pipeline in `backend/ai_service.py`
+## Quick start
 
-## Folder Structure
-```
-ArogyaMitraAI/
-│
-├── backend/
-│   ├── __pycache__/              → Compiled Python files (auto-generated)
-│   ├── main.py                   → FastAPI app & API endpoints
-│   ├── database.py               → Database connection (SQLAlchemy)
-│   ├── models.py                 → Database tables (User, Schemes, Centers)
-│   ├── schemas.py                → Pydantic schemas (data validation)
-│   ├── ai_service.py             → AI logic (STT + RAG simulation)
-│   ├── medical_kb.py             → Health knowledge base
-│   ├── arogyamitra.db            → SQLite database file
-│   ├── requirements.txt          → Backend dependencies
-│
-├── frontend/
-│   ├── node_modules/             → Installed packages (auto-generated)
-│   ├── public/                   → Static files
-│   ├── src/
-│   │   ├── assets/               → Images, icons
-│   │   ├── components/           → Reusable UI components (Navbar, etc.)
-│   │   ├── context/              → Global state (Theme, Language)
-│   │   ├── pages/                → Application pages
-│   │   │   ├── Home.jsx
-│   │   │   ├── Login.jsx
-│   │   │   ├── HealthGuidance.jsx
-│   │   │   ├── Schemes.jsx
-│   │   │   ├── NearbyCenters.jsx
-│   │   ├── App.jsx               → Routing configuration
-│   │   ├── main.jsx              → Entry point
-│   │   ├── App.css              → Component styles
-│   │   ├── index.css            → Global styles (Tribal Theme)
-│   │
-│   ├── index.html               → Main HTML file
-│   ├── package.json             → Project dependencies
-│   ├── package-lock.json        → Dependency lock file
-│   ├── vite.config.js           → Vite configuration
-│   ├── eslint.config.js         → Linting configuration
-│
-├── README.md                    → Project documentation3. Frontend Implementation
+Use Python 3.12 in a fresh virtual environment. From the repository root run
 
+    cd backend
+    python -m pip install -r requirements.txt
+    python -m unittest -v test_guidance
+    python -m uvicorn main:app --host 127.0.0.1 --port 8000
 
-## Setup Instructions
+In a second terminal with Node 22.12+ run
 
-### 1. Backend Setup
-1. Open a terminal and navigate to the `backend` folder:
-   ```bash
-   cd backend
-   ```
-2. Create a virtual environment (optional but recommended):
-   ```bash
-   python -m venv venv
-   venv\Scripts\activate
-   ```
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Run the FastAPI server:
-   ```bash
-   uvicorn main:app --reload
-   ```
-   The backend will run at `http://localhost:8000`.
+    cd frontend
+    npm install
+    npm run dev
 
-### 2. Frontend Setup
-1. Open a new terminal and navigate to the `frontend` folder:
-   ```bash
-   cd frontend
-   ```
-2. Install Node modules:
-   ```bash
-   npm install
-   ```
-   *(Ensure you have installed react-router-dom, lucide-react, and axios)*
-3. Start the Vite development server:
-   ```bash
-   npm run dev
-   ```
-4. Open the provided local URL (usually `http://localhost:5173`) in your browser.
+Open the local Vite URL. The frontend defaults to http://localhost:8000 and accepts VITE_API_URL.
+Use the Health Guidance page or visit http://127.0.0.1:8000/docs directly.
 
-## Features Included
-- **Voice Simulation**: Click the mic icon on the Health Guidance page to simulate voice input.
-- **Multilingual UI**: Switch between English, Hindi, and Telugu using the dropdown in the navbar.
-- **Tribal Theme**: The UI defaults to a light earthy theme, with a smooth Dark Mode toggle.
-- **Authentication**: Sign up and log in using the mock JWT authentication.
-- **Database**: SQLite automatically creates tables for Users, Schemes, and Health Centers on startup.
+## Two-minute walkthrough
+
+1. Ask “How can I prevent dengue?” and inspect the WHO link and similarity scores.
+2. Change language and try “మలేరియా ఎలా నివారించాలి?” or “दस्त से कैसे बचें?”
+3. Ask “prevent malaria and dengue” to demonstrate rejection of mixed topics.
+4. Enable the optional check and retry the first question. Only the **OpenAI tool call** label demonstrates successful provider selection. The local, declined and error modes are distinct.
+
+## Optional live integration
+
+Before launching the server, set OPENAI_API_KEY privately in its process environment and set ENABLE_LLM=1. OPENAI_MODEL defaults to gpt-4o-mini and must support strict tool calling. Never put provider credentials in frontend variables, source files or screenshots. Calls may incur charges. Use synthetic examples only.
+
+With the server running, this command requests one provider call.
+
+    curl -X POST http://127.0.0.1:8000/health-query -H 'Content-Type: application/json' -d '{"text":"How can I prevent malaria?","language":"en","online":true}'
+
+## How the request works
+
+- Character n-gram TF-IDF ranks multilingual topic aliases. A prevention phrase, a single matching topic and a minimum similarity are required. Similarities are not probabilities.
+- With server enablement and user opt-in, the question and two English candidate summaries go to the OpenAI Chat Completions API. The model must select a lookup tool argument or decline. A disagreement causes abstention. On transport failure the local answer is explicitly labeled.
+- The server executes a parameterized SQL lookup against an isolated nine-row in-memory table. The model cannot write SQL or access user records. The displayed answer is the selected translation, never free-form medical advice.
+- Timings are per-request server measurements. Unit tests use mocked provider responses. They check routing and failure handling, not clinical correctness.
+
+## Scope and limitations
+
+This version replaces the old keyword symptom advice with three prevention topics. The legacy medical_kb.py is unused. Summaries and translations in backend/prevention.py are project-authored, clinically unreviewed and linked to WHO fact sheets. Substring filters can miss unsafe requests. The demo is unsuitable for patient use or emergencies.
+
+Browser speech availability varies. Voice services can transmit audio or text externally. Existing account tokens are placeholders and clinic contacts and benefit records are sample data. Run locally with fictional data. Keep paid calls disabled on public deployments until authentication, quotas, CORS restrictions and spending controls are in place.
