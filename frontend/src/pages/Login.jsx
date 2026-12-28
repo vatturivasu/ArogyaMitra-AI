@@ -29,16 +29,16 @@ const Login = () => {
     }
   };
 
-  const handleDemoLogin = (path = '/guidance') => {
+  const handleDemoLogin = (path = '/') => {
     localStorage.setItem('token', 'demo_token');
     navigate(path);
   };
 
   return (
     <div className="landing">
-      <Welcome guest onStart={() => handleDemoLogin()}/>
+      <div><Welcome onStart={() => handleDemoLogin()}/>
+      <button className="lab-entry" onClick={()=>handleDemoLogin('/documents')}>Explore Document Lab ↗</button></div>
       <div className="auth-container">
-      <button className="lab-entry" style={{margin:'0 0 24px',color:'var(--primary-color)'}} onClick={()=>handleDemoLogin('/documents')}>Try Document Lab ↗</button>
       <h2>{t('login')}</h2>
       {error && <p style={{ color: 'red', marginBottom: '1rem', textAlign: 'center' }}>{error}</p>}
       <small className="notice">Demo account only. Credentials stay in this browser as plain text. Use a made-up password.</small>
