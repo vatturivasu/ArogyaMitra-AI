@@ -1,3 +1,4 @@
+import Welcome from '../components/Welcome';
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useApp } from '../context/ThemeLangContext';
@@ -30,27 +31,30 @@ const Login = () => {
 
   const handleDemoLogin = () => {
     localStorage.setItem('token', 'demo_token');
-    navigate('/');
+    navigate('/guidance');
   };
 
   return (
-    <div className="auth-container">
+    <div className="landing">
+      <Welcome guest onStart={handleDemoLogin}/>
+      <div className="auth-container">
       <h2>{t('login')}</h2>
       {error && <p style={{ color: 'red', marginBottom: '1rem', textAlign: 'center' }}>{error}</p>}
+      <small className="notice">Demo account only. Credentials stay in this browser as plain text. Use a made-up password.</small>
       <form onSubmit={handleLogin}>
         <div className="form-group">
-          <label>{t('username')}</label>
+          <label htmlFor="username">{t('username')}</label>
           <input
-            type="text"
+            id="username" autoComplete="username" type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             required
           />
         </div>
         <div className="form-group">
-          <label>{t('password')}</label>
+          <label htmlFor="password">{t('password')}</label>
           <input
-            type="password"
+            id="password" autoComplete="off" type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -59,35 +63,11 @@ const Login = () => {
         <button type="submit" className="btn-primary">{t('login')}</button>
       </form>
 
-      {/* Demo Login Banner */}
-      <div style={{
-        marginTop: '1.5rem',
-        padding: '1rem',
-        backgroundColor: 'var(--card-bg)',
-        border: '2px dashed var(--secondary-color)',
-        borderRadius: '8px',
-        textAlign: 'center'
-      }}>
-        <p style={{ marginBottom: '0.5rem', fontSize: '0.9rem', opacity: 0.8 }}>
-          🎯 Try the demo without signing up
-        </p>
-        <button
-          onClick={handleDemoLogin}
-          className="btn-primary"
-          style={{ backgroundColor: 'var(--secondary-color)', width: 'auto', padding: '0.6rem 1.5rem' }}
-        >
-          ▶ Launch Demo
-        </button>
-        <p style={{ marginTop: '0.5rem', fontSize: '0.75rem', opacity: 0.6 }}>
-          Demo credentials: <strong>demo / demo123</strong>
-        </p>
-      </div>
-
       <p style={{ textAlign: 'center', marginTop: '1.5rem' }}>
         Don't have an account?{' '}
         <Link to="/signup" style={{ color: 'var(--secondary-color)' }}>{t('signup')}</Link>
       </p>
-    </div>
+    </div></div>
   );
 };
 

@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useApp } from '../context/ThemeLangContext';
-import { Mic, MicOff, Send } from 'lucide-react';
+import { Mic, MicOff, Send, BookOpen, ArrowUpRight, MessagesSquare } from 'lucide-react';
 import axios from 'axios';
 
 const server = import.meta.env.VITE_API_URL || 'http://localhost:8000';
@@ -29,6 +29,15 @@ const HealthGuidance = () => {
   const [isRecording, setIsRecording] = useState(false);
   const [inputText, setInputText] = useState('');
   const recognitionRef = useRef(null);
+  const history = useRef(null);
+  React.useEffect(() => {
+    if (history.current) history.current.scrollTop = history.current.scrollHeight;
+  }, [messages, busy]);
+  const [pick, hint, title, mic] = {
+    en: ['Choose a question', 'Select a sample or type a prevention question below.', 'Prevention library', 'Voice input'],
+    te: ['ప్రశ్నను ఎంచుకోండి', 'ఉదాహరణను ఎంచుకోండి లేదా నివారణ గురించి అడగండి.', 'నివారణ సమాచారం', 'మాట్లాడండి'],
+    hi: ['प्रश्न चुनें', 'उदाहरण चुनें या रोकथाम के बारे में पूछें।', 'रोकथाम की जानकारी', 'बोलें']
+  }[lang];
 
   const speakResponse = (text) => {
     // Only use native TTS for English
@@ -141,79 +150,70 @@ const HealthGuidance = () => {
     return (
       <button 
         onClick={handlePlay} 
-        className="btn-primary" 
-        style={{ padding: '0.3rem 0.8rem', fontSize: '0.8rem', marginTop: '0.5rem', width: 'auto', backgroundColor: isPlaying ? 'var(--secondary-color)' : 'var(--primary-color)' }}
+        className="play" 
         disabled={isPlaying}
       >
-        {isPlaying ? "Playing..." : "▶ Play Telugu/Hindi Voice"}
+        {isPlaying ? "Playing..." : "▶ Listen"}
       </button>
     );
   };
 
   return (
-    <div>
-      <h2 style={{ color: 'var(--primary-color)', marginBottom: '1rem' }}>{t('healthGuidance')}</h2>
-      
-      <section style={{ lineHeight: 1.6 }}>
-        <strong>Prevention demo · Dengue / Malaria / Diarrhoea</strong>
-        <p>Use fictional questions only. No diagnosis, treatment or emergency support.
-          Voice features may send audio or text to external providers.</p>
-        <div style={{display:'flex', gap:8, flexWrap:'wrap'}}>
-          {examples.map(q => <button key={q} type="button" onClick={() => setInputText(q)}
-            style={{padding:'0.55rem',borderRadius:10,cursor:'pointer'}}>{q}</button>)}
-        </div>
-        {providerName ? <p><label><input type="checkbox" checked={online} disabled={busy}
-          onChange={e => setOnline(e.target.checked)} /> Request {providerName} topic check</label>
-          <br/><small>Only exact sample questions go to {providerName}. Custom questions use local retrieval.</small></p>
-          : <p>{config ? 'Provider unavailable. Local mode only.' : 'Checking provider settings…'}</p>}
-      </section>
-      <div className="voice-container">
-        <button 
-          className={`mic-button ${isRecording ? 'recording' : ''}`}
-          onClick={handleVoiceInput}
-        >
-          {isRecording ? <MicOff size={32} /> : <Mic size={32} />}
-        </button>
-        <p>{isRecording ? t('listening') : sample}</p>
-      </div>
-
-      <div className="chat-box" style={{ maxHeight: '400px', overflowY: 'auto' }}>
-        {messages.map((msg, idx) => (
-          <div key={idx} className={`message ${msg.role}`}>
-            <p>{msg.text}</p>
-            {msg.meta?.mode && <div>
-              <small>{msg.meta.mode} · {msg.meta.ms} ms</small>
-              {msg.meta.total_tokens != null && <small> · {msg.meta.total_tokens} tokens</small>}
-              {msg.meta.error && <p role="status">Check unavailable · {msg.meta.error.replaceAll('_', ' ')}</p>}
-              {msg.meta.source?.startsWith('https://www.who.int/') &&
-                <p><a href={msg.meta.source} target="_blank" rel="noreferrer">WHO fact sheet ↗</a></p>}
-              <details>
-                <summary>Retrieval similarity</summary>
-                {Object.entries(msg.meta.scores || {}).map(([topic, score]) =>
-                  <div key={topic}>{topic} · {score}</div>)}
-              </details>
-            </div>}
-            {(msg.lang === 'te' || msg.lang === 'hi') && (
-              <PlayAudioButton text={msg.text} language={msg.lang} />
-            )}
+    <>
+      <span className="eyebrow"><BookOpen size={17}/> {title}</span>
+      <h1 className="heading">{t('healthGuidance')}</h1>
+      <div className="workspace">
+        <aside className="panel">
+          <h2>{pick}</h2>
+          <div className="samples">
+            {examples.map(q => <button key={q} type="button" aria-pressed={inputText===q}
+              onClick={() => setInputText(q)}>{q}<ArrowUpRight size={17}/></button>)}
           </div>
-        ))}
+          {providerName ? <>
+            <label className="provider"><input type="checkbox" checked={online} disabled={busy}
+              onChange={e => setOnline(e.target.checked)}/> Request {providerName} topic check</label>
+            <small>Only exact samples go to {providerName}. Custom questions use local retrieval.</small>
+          </> : <small>{config ? 'Provider unavailable. Local mode only.' : 'Checking provider settings…'}</small>}
+        </aside>
+        <section className="panel conversation">
+          <div className="thread" ref={history} role="log" aria-live="polite">
+            {!messages.length && <div className="empty"><MessagesSquare size={34}/>
+              <h2>{hint}</h2><p>Dengue · Malaria · Diarrhoea</p>
+            </div>}
+            {messages.map((msg, idx) => (
+              <div key={idx} className={'message '+msg.role}>
+                <p lang={msg.lang}>{msg.text}</p>
+                {msg.meta?.mode && <>
+                  {msg.meta.source?.startsWith('https://www.who.int/') &&
+                    <a className="source" href={msg.meta.source} target="_blank" rel="noreferrer">WHO fact sheet ↗</a>}
+                  <div className="stats"><b>{msg.meta.mode}</b> · {msg.meta.ms} ms
+                    {msg.meta.total_tokens != null && <> · {msg.meta.total_tokens} tokens</>}
+                  </div>
+                  {msg.meta.error && <small role="status">Check unavailable · {msg.meta.error.replaceAll('_',' ')}</small>}
+                  <details><summary>Retrieval similarity</summary>
+                    {Object.entries(msg.meta.scores || {}).map(([topic,score]) =>
+                      <div key={topic} className="score">{topic}<meter min="0" max="1" value={score}/>{score}</div>)}
+                  </details>
+                </>}
+                {(msg.lang === 'te' || msg.lang === 'hi') && <PlayAudioButton text={msg.text} language={msg.lang}/>}
+              </div>
+            ))}
+            {busy && <p role="status">Checking topic…</p>}
+          </div>
+          <form className="composer" onSubmit={e=>{e.preventDefault();handleSend();}}>
+            <button type="button" className="icon-btn" aria-label={mic} title={mic} aria-pressed={isRecording}
+              onClick={handleVoiceInput}>{isRecording ? <MicOff size={20}/> : <Mic size={20}/>}</button>
+            <input type="text" value={inputText} onChange={e=>setInputText(e.target.value)}
+              aria-label={t('healthGuidance')} placeholder={isRecording?t('listening'):sample} maxLength={240}/>
+            <button className="btn-primary" disabled={busy || !inputText.trim()} aria-label="Send">
+              <Send size={19}/>
+            </button>
+          </form>
+        </section>
       </div>
-
-      <div style={{ display: 'flex', gap: '1rem' }}>
-        <input 
-          type="text" 
-          value={inputText}
-          onChange={(e) => setInputText(e.target.value)}
-          placeholder={sample} maxLength={240}
-          style={{ flex: 1, padding: '0.8rem', borderRadius: '8px', border: '1px solid #ccc' }}
-          onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-        />
-        <button className="btn-primary" style={{ width: 'auto' }} disabled={busy} aria-label="Send" onClick={handleSend}>
-          {busy ? '…' : <Send size={20} />}
-        </button>
-      </div>
-    </div>
+      <small className="note">Educational demo only. Use fictional questions. No diagnosis, treatment or emergency support.
+        Voice services may process audio or text externally.</small>
+    </>
   );
 };
 

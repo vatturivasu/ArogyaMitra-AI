@@ -1,12 +1,13 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/ThemeLangContext';
-import { Moon, Sun, HeartPulse, LogOut } from 'lucide-react';
+import { Moon, Sun, LogOut } from 'lucide-react';
 
 const Navbar = () => {
   const { theme, toggleTheme, lang, setLang, t } = useApp();
   const navigate = useNavigate();
-  const token = localStorage.getItem('token');
+  const { pathname } = useLocation();
+  const token = !['/login','/signup'].includes(pathname) && localStorage.getItem('token');
 
   const handleLogout = () => {
     localStorage.removeItem('token');
@@ -16,13 +17,17 @@ const Navbar = () => {
   return (
     <nav className="navbar">
       <Link to="/" className="nav-brand">
-        <HeartPulse size={28} />
+        <img src="/mitra.svg" alt="" width="38" height="38"/>
         {t('appTitle')}
       </Link>
       
+      {token && <div className="nav-links">
+        {[['/','home'],['/guidance','healthGuidance'],['/schemes','schemes'],['/centers','centers']].map(([path,key]) =>
+          <NavLink to={path} key={path}>{t(key)}</NavLink>)}
+      </div>}
       <div className="nav-controls">
         <select 
-          className="lang-select" 
+          aria-label="Language" className="lang-select" 
           value={lang} 
           onChange={(e) => setLang(e.target.value)}
         >

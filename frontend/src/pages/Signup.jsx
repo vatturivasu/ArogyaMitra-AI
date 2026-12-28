@@ -28,20 +28,21 @@ const Signup = () => {
     <div className="auth-container">
       <h2>{t('signup')}</h2>
       {error && <p style={{ color: 'red', marginBottom: '1rem', textAlign: 'center' }}>{error}</p>}
+      <small className="notice">Demo account only. Credentials stay in this browser as plain text. Use a made-up password.</small>
       <form onSubmit={handleSignup}>
         <div className="form-group">
-          <label>{t('username')}</label>
+          <label htmlFor="username">{t('username')}</label>
           <input 
-            type="text" 
+            id="username" autoComplete="username" type="text" 
             value={username} 
             onChange={(e) => setUsername(e.target.value)} 
             required 
           />
         </div>
         <div className="form-group">
-          <label>{t('password')}</label>
+          <label htmlFor="password">{t('password')}</label>
           <input 
-            type="password" 
+            id="password" autoComplete="off" type="password" 
             value={password} 
             onChange={(e) => setPassword(e.target.value)} 
             required 

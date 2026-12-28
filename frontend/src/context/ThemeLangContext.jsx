@@ -11,7 +11,7 @@ const translations = {
     password: "Password",
     home: "Home",
     healthGuidance: "Health Guidance",
-    schemes: "Gov Schemes",
+    schemes: "Health schemes",
     centers: "Nearby Centers",
     voicePrompt: "Tap mic to speak",
     listening: "Listening...",
@@ -66,6 +66,7 @@ export const ThemeLangProvider = ({ children }) => {
   }, [theme]);
 
   useEffect(() => {
+    document.documentElement.lang = lang;
     localStorage.setItem('lang', lang);
   }, [lang]);
 

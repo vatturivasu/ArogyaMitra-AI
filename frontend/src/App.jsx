@@ -58,6 +58,9 @@ const App = () => {
               />
             </Routes>
           </main>
+          <footer><span>ArogyaMitra AI · Student project</span>
+            <a href="https://github.com/vatturivasu/ArogyaMitra-AI" target="_blank" rel="noreferrer">View on GitHub ↗</a>
+          </footer>
         </div>
       </Router>
     </ThemeLangProvider>

@@ -81,6 +81,7 @@ const Centers = () => {
     <div>
       <h2 style={{ color: 'var(--primary-color)', marginBottom: '1rem' }}>{t('centers')}</h2>
       
+      <p className="notice">With your permission, your coordinates are sent to OpenStreetMap’s Overpass service to find facilities within 5 km. Confirm details before travelling.</p>
       <button 
         className="btn-primary" 
         onClick={handleLocate} 

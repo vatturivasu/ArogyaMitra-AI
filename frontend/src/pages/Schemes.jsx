@@ -102,10 +102,11 @@ const Schemes = () => {
   return (
     <div>
       <h2 style={{ color: 'var(--primary-color)', marginBottom: '1.5rem' }}>{t('schemes')}</h2>
+      <p className="notice">This demo uses sample eligibility rules. Confirm eligibility with the scheme provider.</p>
 
       <div className="auth-container" style={{ margin: '0 0 2rem 0', maxWidth: '100%', padding: '1.5rem' }}>
         <h3 style={{ marginBottom: '1rem', color: 'var(--secondary-color)' }}>{currentUI.find}</h3>
-        <form onSubmit={handleFilter} style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+        <form onSubmit={handleFilter} style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))' }}>
           <div>
             <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>{currentUI.age}</label>
             <input
