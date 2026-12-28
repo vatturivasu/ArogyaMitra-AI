@@ -22,7 +22,7 @@ const Navbar = () => {
       </Link>
       
       {token && <div className="nav-links">
-        {[['/','home'],['/guidance','healthGuidance'],['/schemes','schemes'],['/centers','centers']].map(([path,key]) =>
+        {[['/','home'],['/guidance','healthGuidance'],['/documents','Document Lab'],['/schemes','schemes'],['/centers','centers']].map(([path,key]) =>
           <NavLink to={path} key={path}>{t(key)}</NavLink>)}
       </div>}
       <div className="nav-controls">

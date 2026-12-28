@@ -3,6 +3,20 @@
 A multilingual prevention information demo built with React, FastAPI and SQLite.
 Try the same question in Telugu, Hindi and English, inspect the source and compare local retrieval with optional Gemini or OpenAI function calling.
 
+## Document Lab
+
+Choose **Try Document Lab** on the login page. The separate /documents route uses a fictional advertising report, or public non-medical PDF, TXT, CSV or Markdown files. The original prevention demo is unchanged.
+
+1. Check Generate with Gemini and select the cost-per-order question. Expect Video at ₹400 versus Search at ₹500, a ₹100 difference.
+2. Ask "How will its budget change?" with the previous question included. Inspect the June passage. Only the last question carries over, not the previous answer.
+3. Try the profit margin example. The document lacks profit data. Verify that the answer abstains or explains the missing data. Compare English, Telugu and Hindi via the language selector.
+
+POST /documents/pdf runs pypdf in a separate process with a six-second timeout and Linux resource limits. No OCR. POST /documents/ask takes document, question, previous, language and online. It ranks up to four excerpts by character TF-IDF, optionally blended with Gemini embedding cosine scores. If embeddings fail it attempts generation with lexical matches. The generation model produces JSON with supporting quotes. Quote validation checks source membership after whitespace normalization, not entailment or factual accuracy. Invalid responses are withheld. Generation token counts exclude embeddings.
+
+Online use needs LLM_PROVIDER=gemini, ENABLE_LLM=1 and GEMINI_API_KEY. Each online question may issue two API calls. Embeddings are recomputed per turn. Search without generation requires no API key. This module does not use OpenAI. The nine-sample restriction below applies only to Health Guidance.
+
+The server processes documents in memory without an application database. Online mode sends document chunks and questions to Google. Never upload private, medical, copyrighted material without permission, or confidential content. The keyword screen is incomplete. Demo login is not access control. Apply authentication, upload limits at the proxy, shared quotas and spending controls before public use. Check provider retention terms. Run python -m unittest -v test_document_lab test_guidance from backend. Provider tests use mocks.
+
 ## Quick start
 
 Use Python 3.12 in a fresh virtual environment. From the repository root run
