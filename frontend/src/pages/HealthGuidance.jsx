@@ -3,6 +3,8 @@ import { useApp } from '../context/ThemeLangContext';
 import { Mic, MicOff, Send } from 'lucide-react';
 import axios from 'axios';
 
+const server = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+
 const HealthGuidance = () => {
   const { t, lang } = useApp();
   const [messages, setMessages] = useState([]);
@@ -13,6 +15,17 @@ const HealthGuidance = () => {
     te: 'డెంగ్యూ ఎలా నివారించాలి?',
     hi: 'डेंगू से कैसे बचें?',
   }[lang];
+  const [config, setConfig] = useState(null);
+  React.useEffect(() => {
+    const controller = new AbortController();
+    axios.get(server + '/demo-settings', { signal: controller.signal, timeout: 30000 })
+      .then(({ data }) => setConfig(data))
+      .catch(() => { if (!controller.signal.aborted) setConfig({}); });
+    return () => controller.abort();
+  }, []);
+  const provider = config?.provider;
+  const providerName = {gemini: 'Gemini', openai: 'OpenAI'}[provider];
+  const examples = config?.samples?.[lang] || [sample];
   const [isRecording, setIsRecording] = useState(false);
   const [inputText, setInputText] = useState('');
   const recognitionRef = useRef(null);
@@ -75,7 +88,7 @@ const HealthGuidance = () => {
       const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
       const res = await axios.post(`${apiUrl}/health-query`, {
         text: query,
-        language: lang, online
+        language: lang, online: online && Boolean(providerName), provider: providerName ? provider : null
       }, { timeout: 20000 });
       const aiResponse = res.data.response;
       
@@ -145,10 +158,14 @@ const HealthGuidance = () => {
         <strong>Prevention demo · Dengue / Malaria / Diarrhoea</strong>
         <p>Use fictional questions only. No diagnosis, treatment or emergency support.
           Voice features may send audio or text to external providers.</p>
-        <button type="button" onClick={() => setInputText(sample)}>{sample}</button>
-        <p><label><input type="checkbox" checked={online} disabled={busy}
-          onChange={e => setOnline(e.target.checked)} /> Request OpenAI check
-          (sends eligible questions to OpenAI when enabled)</label></p>
+        <div style={{display:'flex', gap:8, flexWrap:'wrap'}}>
+          {examples.map(q => <button key={q} type="button" onClick={() => setInputText(q)}
+            style={{padding:'0.55rem',borderRadius:10,cursor:'pointer'}}>{q}</button>)}
+        </div>
+        {providerName ? <p><label><input type="checkbox" checked={online} disabled={busy}
+          onChange={e => setOnline(e.target.checked)} /> Request {providerName} topic check</label>
+          <br/><small>Only exact sample questions go to {providerName}. Custom questions use local retrieval.</small></p>
+          : <p>{config ? 'Provider unavailable. Local mode only.' : 'Checking provider settings…'}</p>}
       </section>
       <div className="voice-container">
         <button 
@@ -166,6 +183,8 @@ const HealthGuidance = () => {
             <p>{msg.text}</p>
             {msg.meta?.mode && <div>
               <small>{msg.meta.mode} · {msg.meta.ms} ms</small>
+              {msg.meta.total_tokens != null && <small> · {msg.meta.total_tokens} tokens</small>}
+              {msg.meta.error && <p role="status">Check unavailable · {msg.meta.error.replaceAll('_', ' ')}</p>}
               {msg.meta.source?.startsWith('https://www.who.int/') &&
                 <p><a href={msg.meta.source} target="_blank" rel="noreferrer">WHO fact sheet ↗</a></p>}
               <details>

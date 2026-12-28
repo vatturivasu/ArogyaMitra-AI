@@ -1,7 +1,7 @@
 # ArogyaMitra AI
 
 A multilingual prevention information demo built with React, FastAPI and SQLite.
-Try the same question in Telugu, Hindi and English, inspect the source and compare local retrieval with optional OpenAI function calling.
+Try the same question in Telugu, Hindi and English, inspect the source and compare local retrieval with optional Gemini or OpenAI function calling.
 
 ## Quick start
 
@@ -26,22 +26,35 @@ Use the Health Guidance page or visit http://127.0.0.1:8000/docs directly.
 1. Ask “How can I prevent dengue?” and inspect the WHO link and similarity scores.
 2. Change language and try “మలేరియా ఎలా నివారించాలి?” or “दस्त से कैसे बचें?”
 3. Ask “prevent malaria and dengue” to demonstrate rejection of mixed topics.
-4. Enable the optional check and retry the first question. Only the **OpenAI tool call** label demonstrates successful provider selection. The local, declined and error modes are distinct.
+4. Enable the optional check and retry the first question. Only the **Gemini tool call** or **OpenAI tool call** label demonstrates successful provider selection. The local, declined and error modes are distinct.
 
-## Optional live integration
+## Provider setup
 
-Before launching the server, set OPENAI_API_KEY privately in its process environment and set ENABLE_LLM=1. OPENAI_MODEL defaults to gpt-4o-mini and must support strict tool calling. Never put provider credentials in frontend variables, source files or screenshots. Calls may incur charges. Use synthetic examples only.
+The default classifier is Gemini. In your backend environment set ENABLE_LLM=1, LLM_PROVIDER=gemini and GEMINI_API_KEY from [Google AI Studio](https://aistudio.google.com/apikey). GEMINI_MODEL defaults to gemini-3.1-flash-lite. Check [pricing](https://ai.google.dev/gemini-api/docs/pricing) and project quotas before enabling. Use a free-tier project for a free demo. Never commit keys or set them in Vite.
 
-With the server running, this command requests one provider call.
+For OpenAI instead, set LLM_PROVIDER=openai and OPENAI_API_KEY. OPENAI_MODEL defaults to gpt-4o-mini. There is no automatic switch to another provider. Set ENABLE_LLM=0 for local-only use. Restart the backend and refresh the frontend after changes.
 
-    curl -X POST http://127.0.0.1:8000/health-query -H 'Content-Type: application/json' -d '{"text":"How can I prevent malaria?","language":"en","online":true}'
+GET /demo-settings returns the configured provider and supported prompts. It does not verify credentials. Request one synthetic classification with
+
+    curl -X POST http://127.0.0.1:8000/health-query -H 'Content-Type: application/json' -d '{"text":"How can I prevent malaria?","language":"en","online":true,"provider":"gemini"}'
+
+The response includes mode, source, scores, ms, error and total_tokens. Tokens are provider-reported per request when available. Missing values do not imply zero cost. No question history or usage database is added.
+
+## Troubleshooting
+
+- missing_provider_key or online_disabled — check backend environment variables and redeploy.
+- refresh_provider_settings — refresh the frontend after a provider change.
+- 400/401/403 — review key restrictions, request format, project access and model permissions.
+- 404 — check the model name and endpoint.
+- 429 — check provider quota and rate limits. demo_rate_limit is a separate local throttle of 10 attempts per minute per worker. Restarts reset the counter. This cannot guarantee a spending limit.
+- provider_timeout or connection_failed — check provider connectivity. invalid_tool_response means the response could not be parsed.
 
 ## How the request works
 
-- Character n-gram TF-IDF ranks multilingual topic aliases. A prevention phrase, a single matching topic and a minimum similarity are required. Similarities are not probabilities.
-- With server enablement and user opt-in, the question and two English candidate summaries go to the OpenAI Chat Completions API. The model must select a lookup tool argument or decline. A disagreement causes abstention. On transport failure the local answer is explicitly labeled.
-- The server executes a parameterized SQL lookup against an isolated nine-row in-memory table. The model cannot write SQL or access user records. The displayed answer is the selected translation, never free-form medical advice.
-- Timings are per-request server measurements. Unit tests use mocked provider responses. They check routing and failure handling, not clinical correctness.
+- A multilingual character TF-IDF index ranks topics. Scores measure similarity, not probability.
+- Only exact synthetic samples can be submitted for external classification after opt-in. The provider receives a library topic classification task and returns a constrained tool selection. No personal questions, chat history, medical summaries or database rows are included in the model request.
+- The service checks agreement with retrieval and executes an isolated, parameterized SQLite lookup. It declines disagreement and labels local fallback on API failures. All displayed summaries are fixed educational content. No generated medical advice.
+- Tests use mocked HTTP responses for both providers. Run a live check separately before claiming provider success.
 
 ## Scope and limitations
 
