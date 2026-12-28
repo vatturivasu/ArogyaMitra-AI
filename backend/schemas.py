@@ -16,10 +16,6 @@ class Token(BaseModel):
     access_token: str
     token_type: str
 
-class QueryInput(BaseModel):
-    text: str
-    language: str = "en"
-
 class SchemeResponse(BaseModel):
     id: int
     name: str

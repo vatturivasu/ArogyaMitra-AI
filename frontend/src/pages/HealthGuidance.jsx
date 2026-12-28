@@ -5,21 +5,17 @@ import axios from 'axios';
 
 const HealthGuidance = () => {
   const { t, lang } = useApp();
-  const [messages, setMessages] = useState([
-    { role: 'ai', text: t('healthGuidanceDesc') }
-  ]);
+  const [messages, setMessages] = useState([]);
+  const [online, setOnline] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const sample = {
+    en: 'How can I prevent dengue?',
+    te: 'డెంగ్యూ ఎలా నివారించాలి?',
+    hi: 'डेंगू से कैसे बचें?',
+  }[lang];
   const [isRecording, setIsRecording] = useState(false);
   const [inputText, setInputText] = useState('');
   const recognitionRef = useRef(null);
-
-  React.useEffect(() => {
-    // Prime the voices
-    const loadVoices = () => window.speechSynthesis.getVoices();
-    loadVoices();
-    if (window.speechSynthesis.onvoiceschanged !== undefined) {
-      window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
-  }, []);
 
   const speakResponse = (text) => {
     // Only use native TTS for English
@@ -67,7 +63,8 @@ const HealthGuidance = () => {
   };
 
   const handleSend = async () => {
-    if (!inputText.trim()) return;
+    if (busy || !inputText.trim()) return;
+    setBusy(true);
     
     const newMessages = [...messages, { role: 'user', text: inputText }];
     setMessages(newMessages);
@@ -78,16 +75,18 @@ const HealthGuidance = () => {
       const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
       const res = await axios.post(`${apiUrl}/health-query`, {
         text: query,
-        language: lang
-      });
+        language: lang, online
+      }, { timeout: 20000 });
       const aiResponse = res.data.response;
       
-      setMessages([...newMessages, { role: 'ai', text: aiResponse }]);
+      setMessages([...newMessages, { role: 'ai', text: aiResponse, lang, meta: res.data }]);
       
       // Auto-play english, but let user click "Play" for Indian languages due to browser blocking rules
       speakResponse(aiResponse);
-    } catch (err) {
-      setMessages([...newMessages, { role: 'ai', text: 'Error connecting to server.' }]);
+    } catch {
+      setMessages([...newMessages, { role: 'ai', text: 'Request failed. Check your connection and try again.' }]);
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -142,6 +141,15 @@ const HealthGuidance = () => {
     <div>
       <h2 style={{ color: 'var(--primary-color)', marginBottom: '1rem' }}>{t('healthGuidance')}</h2>
       
+      <section style={{ lineHeight: 1.6 }}>
+        <strong>Prevention demo · Dengue / Malaria / Diarrhoea</strong>
+        <p>Use fictional questions only. No diagnosis, treatment or emergency support.
+          Voice features may send audio or text to external providers.</p>
+        <button type="button" onClick={() => setInputText(sample)}>{sample}</button>
+        <p><label><input type="checkbox" checked={online} disabled={busy}
+          onChange={e => setOnline(e.target.checked)} /> Request OpenAI check
+          (sends eligible questions to OpenAI when enabled)</label></p>
+      </section>
       <div className="voice-container">
         <button 
           className={`mic-button ${isRecording ? 'recording' : ''}`}
@@ -149,15 +157,25 @@ const HealthGuidance = () => {
         >
           {isRecording ? <MicOff size={32} /> : <Mic size={32} />}
         </button>
-        <p>{isRecording ? t('listening') : t('voicePrompt')}</p>
+        <p>{isRecording ? t('listening') : sample}</p>
       </div>
 
       <div className="chat-box" style={{ maxHeight: '400px', overflowY: 'auto' }}>
         {messages.map((msg, idx) => (
           <div key={idx} className={`message ${msg.role}`}>
             <p>{msg.text}</p>
-            {msg.role === 'ai' && (lang === 'te' || lang === 'hi') && idx !== 0 && (
-              <PlayAudioButton text={msg.text} language={lang} />
+            {msg.meta?.mode && <div>
+              <small>{msg.meta.mode} · {msg.meta.ms} ms</small>
+              {msg.meta.source?.startsWith('https://www.who.int/') &&
+                <p><a href={msg.meta.source} target="_blank" rel="noreferrer">WHO fact sheet ↗</a></p>}
+              <details>
+                <summary>Retrieval similarity</summary>
+                {Object.entries(msg.meta.scores || {}).map(([topic, score]) =>
+                  <div key={topic}>{topic} · {score}</div>)}
+              </details>
+            </div>}
+            {(msg.lang === 'te' || msg.lang === 'hi') && (
+              <PlayAudioButton text={msg.text} language={msg.lang} />
             )}
           </div>
         ))}
@@ -168,12 +186,12 @@ const HealthGuidance = () => {
           type="text" 
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
-          placeholder="Type your symptoms..."
+          placeholder={sample} maxLength={240}
           style={{ flex: 1, padding: '0.8rem', borderRadius: '8px', border: '1px solid #ccc' }}
-          onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+          onKeyDown={(e) => e.key === 'Enter' && handleSend()}
         />
-        <button className="btn-primary" style={{ width: 'auto' }} onClick={handleSend}>
-          <Send size={20} />
+        <button className="btn-primary" style={{ width: 'auto' }} disabled={busy} aria-label="Send" onClick={handleSend}>
+          {busy ? '…' : <Send size={20} />}
         </button>
       </div>
     </div>
