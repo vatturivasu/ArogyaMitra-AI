@@ -1,6 +1,6 @@
 # ArogyaMitra AI
 
-A searchable health library and a separate document analysis workspace built with React, FastAPI and SQLite.
+A multilingual health information and appointment preparation portal built with React, FastAPI and SQLite.
 
 ## Health library
 
@@ -16,25 +16,13 @@ Choose తెలుగు, open the library, select ఆస్తమా కార
 
 The reader tries a matching device voice, then GET /tts for public excerpts. This sends text to Google and can leave text in URL logs. For generated answers the server fallback requires a separate click. Use public examples only. Microphone access and available speech engines depend on the browser.
 
-## AI assistant and analytics
+## Diagnosis guide and care resources
 
-POST /assistant streams Gemini responses as newline-delimited JSON for public study and business examples. It sends the previous exchange for follow-ups. The keyword screen and model instructions cannot guarantee filtering. Both new endpoints require the same Gemini settings as Document Lab and share a per-worker request limit. Test with python -m unittest test_workspace from backend. These tests mock Gemini.
+The /assistant page matches a named condition to a public MedlinePlus diagnosis or testing heading. It never infers a disease from symptoms. The page links to the original article and can play translations. Five common topics also have brief Telugu summaries if Gemini fails. These explanations are educational and have not had clinical review. The catalogue and speech still require network access.
 
-Analytics shows the last 100 assistant and document requests in this tab. Token counts omit embeddings and catalogue translations. Signing out clears metrics, bookmarks and recent topics.
+The /tests page provides multilingual introductions with MedlinePlus links. The /visit checklist keeps selections in component memory and supports printing. The schemes page links to official portals. The centers page requests geolocation only when asked. No sample eligibility estimates or fictional clinic contacts are served.
 
-## Document Lab
-
-Enter as a guest and choose Document Lab. Select one or two files with up to 16,000 combined characters including labels. Two files share one retrieval pool, so verify that evidence covers both before drawing comparisons. The separate /documents route uses a fictional advertising report, or public non-medical PDF, TXT, CSV or Markdown files. The original prevention demo is unchanged.
-
-1. Check Generate with Gemini and select the cost-per-order question. Expect Video at ₹400 versus Search at ₹500, a ₹100 difference.
-2. Ask "How will its budget change?" with the previous question included. Inspect the June passage. Only the last question carries over, not the previous answer.
-3. Try the profit margin example. The document lacks profit data. Verify that the answer abstains or explains the missing data. Compare English, Telugu and Hindi via the language selector.
-
-POST /documents/pdf runs pypdf in a separate process with a six-second timeout and Linux resource limits. No OCR. POST /documents/ask takes document, question, previous, language and online. It ranks up to four excerpts by character TF-IDF, optionally blended with Gemini embedding cosine scores. If embeddings fail it attempts generation with lexical matches. The generation model produces JSON with supporting quotes. Quote validation checks source membership after whitespace normalization, not entailment or factual accuracy. Invalid responses are withheld. Generation token counts exclude embeddings.
-
-Online use needs LLM_PROVIDER=gemini, ENABLE_LLM=1 and GEMINI_API_KEY. Each online question may issue two API calls. Embeddings are recomputed per turn. Search without generation requires no API key. This module does not use OpenAI. The nine-sample restriction below applies only to the legacy prevention API.
-
-The server processes documents in memory without an application database. Online mode sends document chunks and questions to Google. Never upload private, medical, copyrighted material without permission, or confidential content. The keyword screen is incomplete. Demo login is not access control. Apply authentication, upload limits at the proxy, shared quotas and spending controls before public use. Check provider retention terms. Run python -m unittest -v test_document_lab test_guidance from backend. Provider tests use mocks.
+The previous general chat, document upload, sample schemes and sample centers API routes are retired. Old frontend /documents and /analytics bookmarks redirect to /tests and /visit. Deploy the frontend and backend together. Gemini translates public catalogue text only in this UI. Configure ENABLE_LLM=1, LLM_PROVIDER=gemini and GEMINI_API_KEY on the backend. Keep credentials out of the frontend. Run python -m unittest test_workspace test_health_library test_guidance from backend.
 
 ## Quick start
 
@@ -58,7 +46,7 @@ Use the Health library page or visit http://127.0.0.1:8000/docs directly.
 
 1. Use guest access and search for “What causes asthma?” Inspect the linked section and MedlinePlus source.
 2. Open Health library to browse by initial. Choose a heading or listen to the excerpt.
-3. Open Document Lab for Gemini generation on a fictional campaign report.
+3. Switch to తెలుగు and choose వ్యాధి నిర్ధారణ. Try ఆస్తమాను ఎలా నిర్ధారిస్తారు? and listen to the result. Open వైద్య పరీక్షలు and prepare questions for your visit.
 
 ## Provider setup for the separate legacy prevention API
 

@@ -44,7 +44,8 @@ def parse(archive, date):
                             sections.append({"heading":plain(header),"lines":lines})
                     articles[key] = {"title":title,"url":url,"sections":sections,
                                      "intro":plain(node.get("meta-desc",""))}
-                    index.append({"id":key,"title":title,"aliases":[a.text for a in node.findall("also-called") if a.text]})
+                    index.append({"diagnosis":any(re.search(r"diagnos|testing|tests for",s["heading"],re.I) for s in sections),
+                                  "id":key,"title":title,"aliases":[a.text for a in node.findall("also-called") if a.text]})
                 node.clear()
     if not index:
         raise ValueError("empty catalog")

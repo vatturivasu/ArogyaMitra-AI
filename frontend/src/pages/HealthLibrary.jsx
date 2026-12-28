@@ -1,3 +1,4 @@
+import {teluguGuides} from './teluguGuides';
 import { useEffect, useRef, useState } from 'react';
 import Listen from '../components/Listen';
 import {useTranslation} from './useTranslation';
@@ -17,9 +18,10 @@ const labels={
 };
 const featured=['Allergy','Anemia','Arthritis','Asthma','Diabetes','Heart Diseases','High Blood Pressure','Mental Health','Migraine','Nutrition','Sleep Disorders','Skin Conditions'];
 
-export default function HealthLibrary() {
+export default function HealthLibrary({diagnosis=false}) {
   const {lang,t}=useApp();
-  const [title,hint,go,byName,explore,tools]=labels[lang];
+  const [title,defaultHint,go,byName,explore,tools]=labels[lang];
+  const hint=diagnosis?words(lang)('Condition name','వ్యాధి పేరు','बीमारी का नाम'):defaultHint;
   const [catalog,setCatalog]=useState(null);
   const [attempt,retry]=useState(0);
   const [query,type]=useState('');
@@ -28,6 +30,7 @@ export default function HealthLibrary() {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [selected,select]=useState(0);
+  const [browse,setBrowse]=useState(false);
   const [letter,setLetter]=useState('');
   const [listening,listen]=useState(false);
   const [speechError,warn]=useState('');
@@ -61,25 +64,28 @@ export default function HealthLibrary() {
     voice.onend=()=>listen(false);
     warn('');listen(true);voice.start();
   }
-  const rows=catalog?.items || [];
+  const all=catalog?.items || [];
+  const rows=diagnosis?all.filter(r=>r.diagnosis!==false):all;
   const matches=submitted?search(rows,submitted):[];
   const suggestions=lang==="en"&&query.trim().length>1 && query!==submitted && !busy
     ? search(rows,query).slice(0,5):[];
   
-  const directory=matches.length?matches:letter?rows.filter(r=>letter==='#'?!/^[a-z]/i.test(r.title):r.title.toUpperCase().startsWith(letter)):rows.filter(r=>featured.includes(r.title));
+  const directory=matches.length?matches:diagnosis&&(!browse||submitted)?[]:letter?rows.filter(r=>letter==='#'?!/^[a-z]/i.test(r.title):r.title.toUpperCase().startsWith(letter)):rows.filter(r=>featured.includes(r.title));
   const titles=useTranslation(lang,article||busy?[]:directory.map(r=>r.id));
-  const translated=useTranslation(source?'en':lang,topic?[topic]:[],Math.max(0,selected));
+  const translated=useTranslation(source?'en':lang,topic&&selected>=0?[topic]:[],Math.max(0,selected));
   const strings=translated.lines;
   const active=article && strings ? {...article,title:strings[0],sections:article.sections.map((s,i)=>({
     heading:strings[i+1],lines:i===selected?strings.slice(1+article.sections.length):s.lines
   }))}:article;
+  const guide=diagnosis&&lang==='te'&&!source&&selected>=0&&article
+    ?teluguGuides.get(article.url.split('/').pop().replace(/\.html$/,'')):null;
   const section=active?.sections[selected];
   const marked=marks.some(r=>r.id===topic);
   useEffect(()=>{
-    if(topic&&strings)remember({id:topic,en:article.title,[lang]:strings[0]});
-  },[topic,strings,article,lang]);
+    if(topic&&(strings||guide))remember({id:topic,en:article.title,[lang]:strings?.[0]||guide[0]});
+  },[topic,strings,article,lang,guide]);
   function bookmark(){
-    const next=marked?marks.filter(r=>r.id!==topic):[{id:topic,en:article.title,[lang]:active.title},...marks];
+    const next=marked?marks.filter(r=>r.id!==topic):[{id:topic,en:article.title,[lang]:guide?.[0]||active.title},...marks];
     sessionStorage.setItem('bookmarks',JSON.stringify(next));mark(next);
   }
   useEffect(()=>showSource(false),[lang]);
@@ -90,7 +96,7 @@ export default function HealthLibrary() {
     showSource(false);setTopic(null);type(q===row.title&&lang!=='en'?'':q);submit(q);setBusy(true);setError('');setArticle(null);
     try{
       const {data}=await axios.get(endpoint+'/'+row.id,{timeout:30000});
-      select(sectionFor(q,data.sections));setArticle(data);setTopic(row.id);
+      select(sectionFor(diagnosis?'diagnosis':q,data.sections));setArticle(data);setTopic(row.id);
       remember({id:row.id,en:row.title});
     }catch{setError(w('Could not load that article. Please try again.','వ్యాసం తెరవలేదు. మళ్లీ ప్రయత్నించండి.'))}
     finally{setBusy(false);requestAnimationFrame(()=>output.current?.scrollIntoView({block:'nearest'}))}
@@ -109,7 +115,8 @@ export default function HealthLibrary() {
   return <div className="library">
     <header className="lib-head">
       <div className="lib-source">MedlinePlus.gov <span> / </span> {catalog?rows.length.toLocaleString('en-IN')+' '+w('topics','అంశాలు','विषय'):error?w('Unavailable','అందుబాటులో లేదు'):w('Loading catalogue…','అంశాలు తెస్తున్నాం…')}</div>
-      <h1>{title}</h1>
+      <h1>{diagnosis?w('How do doctors diagnose a condition?','వైద్యులు వ్యాధిని ఎలా నిర్ధారిస్తారు?','डॉक्टर बीमारी का निदान कैसे करते हैं?'):title}</h1>
+      {diagnosis&&<p className="diagnosis-note">{w('Enter a condition name. This guide explains published diagnostic methods. It cannot tell you which illness you have. Keep personal details private.','వ్యాధి పేరు రాయండి. వైద్యులు చేసే పరీక్షలు, నిర్ధారణ పద్ధతులను ఇక్కడ చదవవచ్చు. మీకు ఏ వ్యాధి ఉందో ఈ సేవ నిర్ధారించదు. వ్యక్తిగత వివరాలు ఇవ్వవద్దు.','बीमारी का नाम लिखें। यहाँ जाँच के तरीकों की जानकारी मिलती है। यह आपका निदान नहीं कर सकता। निजी जानकारी न दें।')}</p>}
       <form className="finder" onSubmit={e=>{e.preventDefault();run(query)}}>
         <Search size={21}/>
         <input ref={input} type="text" maxLength={240} placeholder={listening?t('listening'):hint} aria-label={hint}
@@ -121,33 +128,43 @@ export default function HealthLibrary() {
       {suggestions.length>0&&<div className="predictions">{suggestions.map(r=>
         <button key={r.id} onClick={()=>open(r,query)}>{r.title}<ArrowRight size={15}/></button>)}</div>}
       {speechError&&<p>{speechError}</p>}
-      <div className="examples">{(lang==='te'?['ఆస్తమా కారణాలు','మధుమేహం లక్షణాలు','తలనొప్పి','రక్తహీనత','అధిక రక్తపోటు']:lang==='hi'?['अस्थमा के कारण','मधुमेह के लक्षण','सिरदर्द','एनीमिया','उच्च रक्तचाप']:['What causes asthma?','Diabetes symptoms','Migraine','Anemia','Sleep disorders']).map(q=>
+      {diagnosis&&<button className="browse-guide" disabled={busy||!catalog} aria-expanded={browse&&!article&&!submitted} onClick={()=>{
+        const next=!browse||Boolean(article||submitted);
+        clear();setLetter('A');setBrowse(next);
+      }}>{browse&&!article&&!submitted?w('Hide list','జాబితా దాచండి','सूची छिपाएँ'):w('Browse conditions A–Z','వ్యాధుల జాబితా చూడండి (A–Z)','बीमारियों की सूची (A–Z)')}</button>}
+      <div className="examples">{(diagnosis?[w('How is asthma diagnosed?','ఆస్తమాను ఎలా నిర్ధారిస్తారు?','अस्थमा की जाँच'),w('Diabetes','మధుమేహం','मधुमेह'),w('Dengue','డెంగ్యూ','डेंगू'),w('Migraine','మైగ్రేన్','माइग्रेन'),w('High blood pressure','అధిక రక్తపోటు','उच्च रक्तचाप')]:lang==='te'?['ఆస్తమా కారణాలు','మధుమేహం లక్షణాలు','తలనొప్పి','రక్తహీనత','అధిక రక్తపోటు']:lang==='hi'?['अस्थमा के कारण','मधुमेह के लक्षण','सिरदर्द','एनीमिया','उच्च रक्तचाप']:['What causes asthma?','Diabetes symptoms','Migraine','Anemia','Sleep disorders']).map(q=>
         <button disabled={busy||!catalog} onClick={()=>run(q)} key={q}>{q}</button>)}</div>
     </header>
+    {diagnosis&&!submitted&&!browse&&<div className="care-guide"><Link to="/tests">{w('What does a blood test measure?','రక్త పరీక్షలో ఏమి కొలుస్తారు?','खून की जाँच में क्या मापा जाता है?')} →</Link></div>}
     <div className="lib-grid">
       <div className="lib-body">
+        {diagnosis&&!submitted&&!browse&&<section className="panel"><h2>{w('Before your visit','వైద్యుడిని కలిసే ముందు','डॉक्टर से मिलने से पहले')}</h2>
+          <p className="diagnosis-note">{w('Which tests might help? What will the results tell us? When should I return?','ఏ పరీక్షలు ఉపయోగపడతాయి? ఫలితాల ద్వారా ఏమి తెలుస్తుంది? మళ్లీ ఎప్పుడు రావాలి?','कौन सी जाँच उपयोगी है? नतीजों से क्या पता चलेगा? कब लौटना चाहिए?')}</p>
+          <Link to="/visit">{nav[lang][4]} →</Link></section>}
         <div aria-live="polite" ref={output} className="result">
           {error&&<p role="alert">{error} {!catalog&&<button onClick={()=>{setError('');retry(attempt+1)}}>{w('Retry','మళ్లీ ప్రయత్నించండి')}</button>}</p>}
           {busy&&<p>{w('Opening topic…','అంశం తెరుస్తున్నాం…')}</p>}
-          {submitted&&!matches.length&&!article&&!busy&&<p>{w('No match. Try an English name or browse below.','అంశం దొరకలేదు. ఆంగ్ల పేరు ప్రయత్నించండి లేదా క్రింద చూడండి.')}</p>}
-          {article&&<article lang={strings?lang:'en'}>
-            {lang!=='en'&&<><button onClick={()=>showSource(!source)}>{source?w('Translate','తెలుగులో చూడండి','अनुवाद'):w('English original','ఆంగ్ల మూలం','अंग्रेज़ी मूल')}</button>
+          {submitted&&!matches.length&&!article&&!busy&&<p>{w('No matching section. Try the English condition name or the full health library.','సరిపోయే విభాగం దొరకలేదు. ఆంగ్ల పేరు ప్రయత్నించండి లేదా ఆరోగ్య గ్రంథాలయంలో చూడండి.','संबंधित अनुभाग नहीं मिला। अंग्रेज़ी नाम या स्वास्थ्य पुस्तकालय आज़माएँ।')}</p>}
+          {article&&<article lang={strings||guide?lang:'en'}>
+            {lang!=='en'&&section&&<><button onClick={()=>showSource(!source)}>{source?w('Translate','తెలుగులో చూడండి','अनुवाद'):w('English original','ఆంగ్ల మూలం','अंग्रेज़ी मूल')}</button>
             {translated.pending&&<p role="status">{w('Translating…','అనువదిస్తున్నాం…','अनुवाद जारी है…')}</p>}
             {translated.failed&&<button onClick={translated.again}>{w('Translation unavailable. Retry','అనువాదం అందుబాటులో లేదు. మళ్లీ ప్రయత్నించండి','अनुवाद फिर आज़माएँ')}</button>}
-            {strings&&<small>{w('Machine translation. Check the original.','యంత్ర అనువాదం. ఆంగ్ల మూలంతో సరిపోల్చండి.','मशीन अनुवाद। मूल लेख जाँचें।')}</small>}</>}
+            {strings&&<small>{w('Gemini translation. Check the original.','జెమినీ అనువాదం. ఆంగ్ల మూలంతో సరిపోల్చండి.','मशीन अनुवाद। मूल लेख जाँचें।')}</small>}</>}
             
-            <div className="article-top"><h2>{active.title}</h2><button onClick={bookmark}>{marked?w("Unsave","తొలగించండి","हटाएँ"):w("Save","దాచండి","सहेजें")}</button><button onClick={clear}>{w("Close","మూసివేయండి","बंद करें")} ×</button></div>
-            {!section&&<p>{w('No matching section. Choose a heading or open the full article.','సరిపోయే విభాగం లేదు. క్రింద ఒక శీర్షిక ఎంచుకోండి.')}</p>}
-            <div className="sections">{active.sections.map((s,i)=>
-              <button key={i} aria-pressed={selected===i} onClick={()=>{select(i)}}>{s.heading}</button>)}</div>
-            {section&&!translated.pending&&<div className="excerpt">
+            <div className="article-top"><h2>{guide?.[0]||active.title}</h2><button onClick={bookmark}>{marked?w("Unsave","తొలగించండి","हटाएँ"):w("Save","దాచండి","सहेजें")}</button><button onClick={clear}>{w("Close","మూసివేయండి","बंद करें")} ×</button></div>
+            {guide&&!strings&&<div className="excerpt"><h3>నిర్ధారణ పద్ధతి · సంక్షిప్త వివరణ</h3>
+              <Listen lang="te" text={guide[1]} external/><p>{guide[1]}</p></div>}
+            {!section&&<p>{w('No matching section. Open the full article.','సరిపోయే విభాగం లేదు. పూర్తి వ్యాసం చూడండి.')}</p>}
+            {!diagnosis&&<div className="sections">{active.sections.map((s,i)=>
+              <button key={i} aria-pressed={selected===i} onClick={()=>{select(i)}}>{s.heading}</button>)}</div>}
+            {section&&!translated.pending&&(!guide||strings)&&<div className="excerpt">
               <h3>{section.heading}</h3>
-              {!translated.failed&&<Listen key={topic+'-'+selected+'-'+lang} text={section.lines.join(' ')} lang={strings?lang:'en'} external/>}
+              {!translated.failed&&<Listen key={topic+'-'+selected+'-'+lang} text={section.lines.join(' ')} lang={strings||guide?lang:'en'} external/>}
               {section.lines.map((line,i)=><p key={i}>{line}</p>)}</div>}
             <a href={article.url} target="_blank" rel="noreferrer">{w('Full article on MedlinePlus ↗','మెడ్‌లైన్‌ప్లస్‌లో పూర్తి వ్యాసం ↗')}</a>
           </article>}
         </div>
-        {catalog&&!article&&<section className="directory">
+        {catalog&&!article&&(!diagnosis||(browse&&!submitted)||matches.length>0)&&<section className="directory">
           <div className="article-top"><h2>{matches.length?w('Matching topics','సంబంధిత అంశాలు'):letter?byName:explore}</h2>
             {matches.length>0&&<button disabled={busy} onClick={clear}>{w('All topics','అన్ని అంశాలు')}</button>}</div>
           {!matches.length&&<div className="letters">
@@ -163,7 +180,8 @@ export default function HealthLibrary() {
       </div>
       <aside>
         <h2>{tools}</h2>
-        {[[FileSearch,'documents',nav[lang][3],w('Ask a question about a public file','బహిరంగ పత్రంపై ప్రశ్న అడగండి')],[Landmark,'schemes',t('schemes'),w('Explore sample eligibility rules','నమూనా అర్హత చూడండి')],[MapPin,'centers',t('centers'),w('Find local hospitals and clinics','దగ్గరలోని ఆసుపత్రులు చూడండి')]].map(([Icon,url,name,desc])=>
+        {diagnosis&&<><Link to="/guidance"><Search size={20}/>{nav[lang][1]} →</Link><Link to="/visit"><FileSearch size={20}/>{nav[lang][4]} →</Link></>}
+        {[[FileSearch,'tests',nav[lang][3],w('Understand common tests','పరీక్షల గురించి తెలుసుకోండి','जाँच समझें')],[Landmark,'schemes',t('schemes'),w('Visit official portals','అధికారిక పోర్టల్స్ చూడండి','आधिकारिक वेबसाइट देखें')],[MapPin,'centers',t('centers'),w('Find local hospitals and clinics','దగ్గరలోని ఆసుపత్రులు చూడండి')]].map(([Icon,url,name,desc])=>
           <Link key={url} to={'/'+url}><Icon size={20}/><span>{name}<small>{desc}</small></span><ArrowRight size={16}/></Link>)}
         <section><h3>{w('About this library','ఈ గ్రంథాలయం గురించి')}</h3>
           <p><a href="https://medlineplus.gov/healthtopics.html" target="_blank" rel="noreferrer">MedlinePlus</a> · {w('Public articles. Gemini translates catalogue text only.','బహిరంగ వ్యాసాలు. జెమినీ మూల సమాచారాన్ని మాత్రమే అనువదిస్తుంది.')}</p>

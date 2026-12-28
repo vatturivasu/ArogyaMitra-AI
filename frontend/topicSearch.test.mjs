@@ -13,3 +13,12 @@ test('Section matching',()=>{
   assert.equal(sectionFor('What causes asthma?',sections),1);
   assert.equal(sectionFor('Asthma symptoms',sections),-1);
 });
+
+test('Diagnosis in Telugu and Hindi opens the diagnosis section, never the overview',()=>{
+  for (const q of ['ఆస్తమాను ఎలా నిర్ధారిస్తారు?', 'ఆస్తమా నిర్ధారణ','ఆస్తమా పరీక్షలు','अस्थमा की जाँच']){
+    assert.equal(search(rows,q)[0].title,'Asthma');
+    assert.equal(sectionFor(q,[{heading:'Overview'},{heading:'How is asthma diagnosed?'}]),1);
+    assert.equal(sectionFor(q,[{heading:'Overview'}]),-1);
+  }
+  assert.equal(search(rows,'మధుమేహాన్ని ఎలా గుర్తిస్తారు?')[0].title,'Diabetes');
+});

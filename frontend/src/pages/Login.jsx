@@ -37,7 +37,7 @@ const Login = () => {
   return (
     <div className="landing">
       <div><Welcome onStart={() => handleDemoLogin()}/>
-      <button className="lab-entry" onClick={()=>handleDemoLogin('/documents')}>{lang==='te'?'పత్ర విశ్లేషణ ↗':'Explore Document Lab ↗'}</button></div>
+      <button className="lab-entry" onClick={()=>handleDemoLogin('/assistant')}>{lang==='te'?'వ్యాధి నిర్ధారణ గురించి తెలుసుకోండి ↗':lang==='hi'?'निदान गाइड ↗':'Explore the diagnosis guide ↗'}</button></div>
       <div className="auth-container">
       <h2>{t('login')}</h2>
       {error && <p style={{ color: 'red', marginBottom: '1rem', textAlign: 'center' }}>{error}</p>}

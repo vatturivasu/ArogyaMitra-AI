@@ -1,6 +1,10 @@
 const aliases = {
-  'మధుమేహం':'diabetes','షుగర్':'diabetes','मधुमेह':'diabetes','डायबिटीज':'diabetes',
-  'ఆస్తమా':'asthma','దమ్ము':'asthma','अस्थमा':'asthma','दमा':'asthma',
+  'మధుమేహాన్ని':'diabetes','మధుమేహం':'diabetes','షుగరు':'diabetes','ఆస్తమా':'asthma','ఉబ్బసం':'asthma',
+  'మైగ్రేన్':'migraine','మైగ్రేను':'migraine','माइग्रेन':'migraine','క్షయ':'tuberculosis','క్యాన్సర్':'cancer',
+  'థైరాయిడ్':'thyroid','కామెర్లు':'jaundice','గుండె జబ్బులు':'heart diseases','కోవిడ్':'covid 19',
+  'న్యుమోనియా':'pneumonia','చికెన్ పాక్స్':'chickenpox','కాలేయం':'liver','అలర్జీ':'allergy',
+  'షుగర్':'diabetes','मधुमेह':'diabetes','डायबिटीज':'diabetes',
+  'దమ్ము':'asthma','अस्थमा':'asthma','दमा':'asthma',
   'జ్వరం':'fever','बुखार':'fever','డెంగ్యూ':'dengue','डेंगू':'dengue',
   'మలేరియా':'malaria','मलेरिया':'malaria','తలనొప్పి':'headache','सिरदर्द':'headache',
   'విరేచనాలు':'diarrhea','दस्त':'diarrhea','రక్తహీనత':'anemia','एनीमिया':'anemia',
@@ -36,7 +40,7 @@ export function sectionFor(question,sections) {
     [/symptom|signs|లక్షణ|लक्षण/i,/symptom|signs/i],
     [/caus|कारण|కారణ/i,/caus/i],
     [/prevent|निवारण|बचाव|నివార/i,/prevent/i],
-    [/risk/i,/risk|likely/i],[/diagnos|test/i,/diagnos|test/i],
+    [/risk/i,/risk|likely/i],[/diagnos|test|నిర్ధా|నిర్దా|గుర్తి|పరీక్ష|जाँच|जांच|निदान|पहचान/i,/diagnos|testing|tests for/i],
     [/treat|చికిత్స|इलाज/i,/treat/i],[/types/i,/types/i]
   ];
   const intent=intents.find(([pattern])=>pattern.test(question));

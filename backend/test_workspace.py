@@ -29,12 +29,6 @@ class Workspace(unittest.TestCase):
         post.assert_called_once()
         self.assertEqual(client.post("/library/translate",json={"ids":["other"],"language":"te"}).status_code,404)
 
-    @patch("workspace_ai.httpx.stream")
-    def test_stream(self,stream):
-        stream.return_value.__enter__.return_value.iter_lines.return_value=[
-            "data: "+json.dumps({"candidates":[{"content":{"parts":[{"text":"నమస్కారం"}]}}],"usageMetadata":{"totalTokenCount":25}})]
-        r=client.post("/assistant",json={"language":"te","question":"Explain SQL"})
-        items=[json.loads(line) for line in r.text.splitlines()]
-        self.assertEqual(items,[{"text":"నమస్కారం"},{"done":True,"tokens":25}])
-        self.assertEqual(client.post("/assistant",json={"language":"te","question":"జ్వరం"}).status_code,422)
-        stream.assert_called_once()
+    def test_no_general_chat(self):
+        self.assertEqual(client.post("/assistant",json={"question":"example"}).status_code,404)
+        self.assertEqual(client.post("/library/translate",json={"language":"te","question":"example"}).status_code,422)
