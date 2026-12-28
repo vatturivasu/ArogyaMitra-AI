@@ -1,0 +1,19 @@
+.libraryTabs,.library form,.library .suggestions {display:flex;gap:8px;flex-wrap:wrap}
+.libraryTabs {margin-bottom:24px;border-bottom:1px solid var(--border)}
+.libraryTabs button {padding:10px 14px;border-bottom:3px solid transparent;font-weight:700;color:var(--muted)}
+.libraryTabs button[aria-pressed=true] {border-color:var(--primary-color);color:var(--primary-color)}
+.libraryHero {background:var(--soft);padding:clamp(20px,4vw,48px);border-radius:24px}
+.library h1 {font-size:clamp(1.85rem,4vw,3rem);margin:14px 0 22px}
+.library form input:not([type=checkbox]) {flex:1 1 210px;padding:15px}
+.library .suggestions {margin:18px 0}
+.library .suggestions button {background:var(--card-bg);border:1px solid var(--border);padding:8px 12px;border-radius:12px;text-align:left;font-size:.9rem}
+.library .suggestions button:is(:hover,[aria-pressed=true]) {background:#00685f;color:#fff}
+.library button:disabled {opacity:.6}
+.library .panel,.libraryNote {margin:22px 0}
+.libraryNote {font-size:.9rem}
+.library h2 {margin:10px 0;font-size:1.6rem}
+.library .excerpt {max-width:78ch;margin:20px 0;border-left:3px solid var(--primary-color);padding-left:20px}
+.library .excerpt p {margin:12px 0;color:var(--ink)}
+.topicList {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 22px;margin-top:18px}
+.topicList button {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 4px;text-align:left;border-top:1px solid var(--border)}
+.topicList button:hover {color:var(--primary-color);background:var(--soft)}

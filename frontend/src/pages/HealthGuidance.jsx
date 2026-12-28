@@ -1,3 +1,4 @@
+import HealthLibrary from './HealthLibrary';
 import React, { useState, useRef } from 'react';
 import { useApp } from '../context/ThemeLangContext';
 import { Mic, MicOff, Send, BookOpen, ArrowUpRight, MessagesSquare } from 'lucide-react';
@@ -5,7 +6,9 @@ import axios from 'axios';
 
 const server = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
-const HealthGuidance = () => {
+const HealthGuidance = () => <HealthLibrary><PreventionDemo /></HealthLibrary>;
+
+const PreventionDemo = () => {
   const { t, lang } = useApp();
   const [messages, setMessages] = useState([]);
   const [online, setOnline] = useState(false);
