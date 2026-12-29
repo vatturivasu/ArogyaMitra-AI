@@ -2,6 +2,14 @@
 
 A multilingual health information portal built with React, FastAPI and SQLite.
 
+## Home conversation
+
+Ask about asthma symptoms, then try “What causes it?” or “Explain more simply”. Home retains up to 30 exchanges in memory while mounted. New chat or leaving Home clears them. Local matching resolves a topic, section, and optionally a specific source line. Follow-ups reuse the latest selected topic. No free-form user message or transcript is passed to the explanation endpoint. Topic IDs may appear in access logs. Dictation may use a third-party speech provider.
+
+POST /library/explain accepts a public topic ID, section index, optional line index, language and reading style. Gemini rewrites that public passage. The API checks that a supporting quote occurs in the source before displaying a response. This does not verify all claims. Errors fall back to a labelled excerpt. No clinical review has been performed. The keyword checks are incomplete and cannot assess emergencies. Use general questions only. Apply access and cost controls before scaling.
+
+Run python -m unittest test_explain from backend and node --test chat.test.mjs from frontend.
+
 ## Health library
 
 Home links to separate tools and lists bookmarks and recent topics in session storage. Health library searches the English MedlinePlus catalogue. Try “What causes asthma?” or “Diabetes symptoms”. Select a section to change the displayed excerpt. The original three-topic classifier remains available through the API only.
@@ -14,7 +22,7 @@ Search uses words and phrases, selected Telugu and Hindi aliases and section-hea
 
 Choose తెలుగు, open the library, select ఆస్తమా కారణాలు and tap వినండి. POST /library/translate resolves public topic IDs and translates visible titles or the selected section with Gemini. Translations are cached, may contain errors and are labelled with a link to the original. Unsupported searches may need the English name. If the API or quota is unavailable, retry or use the English original. The A–Z index follows English source names.
 
-The reader tries a matching device voice, then GET /tts for public excerpts. This sends text to Google and can leave text in URL logs. For generated answers the server fallback requires a separate click. Use public examples only. Microphone access and available speech engines depend on the browser.
+The reader tries a matching device voice, then GET /tts for public excerpts. This sends text to Google and can leave text in URL logs. For chat playback the same fallback can send the public explanation to Google when a matching device voice is unavailable. Use public examples only. Microphone access and available speech engines depend on the browser.
 
 ## Diagnosis guide and care resources
 
@@ -22,7 +30,7 @@ The /assistant page matches a named condition to a public MedlinePlus diagnosis 
 
 The /tests page provides multilingual introductions with MedlinePlus links. The schemes page links to official portals. The centers page requests geolocation only when asked. No sample eligibility estimates or fictional clinic contacts are served.
 
-The previous general chat, document upload, sample schemes and sample centers API routes are retired. Old document bookmarks redirect to medical tests. Retired routes return to Home. Deploy the frontend and backend together. Gemini translates public catalogue text only in this UI. Configure ENABLE_LLM=1, LLM_PROVIDER=gemini and GEMINI_API_KEY on the backend. Keep credentials out of the frontend. Run python -m unittest test_workspace test_health_library test_guidance from backend.
+The previous general chat, document upload, sample schemes and sample centers API routes are retired. Old document bookmarks redirect to medical tests. Retired routes return to Home. Deploy the frontend and backend together. Gemini translates and explains public catalogue passages. Configure ENABLE_LLM=1, LLM_PROVIDER=gemini and GEMINI_API_KEY on the backend. Keep credentials out of the frontend. Run python -m unittest test_workspace test_health_library test_guidance from backend.
 
 ## Quick start
 

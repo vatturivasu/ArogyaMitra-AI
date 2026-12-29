@@ -1,0 +1,10 @@
+.services-home .service-mark{
+  display:inline-block;width:82px;height:82px;margin:-11px 0 -12px -9px;
+  background:url('/services.webp') no-repeat 0 0 / 200% 200%;
+}
+.service-mark[data-service="/tests"]{background-position:100% 0}
+.service-mark[data-service="/schemes"]{background-position:0 100%}
+.service-mark[data-service="/centers"]{background-position:100% 100%}
+@media(max-width:560px){
+  .services-home .service-mark{width:66px;height:66px;margin:-7px 0 -7px -6px}
+}
