@@ -1,4 +1,5 @@
 const aliases = {
+  'దగ్గు':'cough','దగ్గు వస్తోంది':'cough','खांसी':'cough','खाँसी':'cough','అలసట':'fatigue','थकान':'fatigue','కడుపు నొప్పి':'abdominal pain','पेट दर्द':'abdominal pain','వాంతులు':'nausea and vomiting','उल्टी':'nausea and vomiting','నడుము నొప్పి':'back pain','पीठ दर्द':'back pain',
   'మధుమేహాన్ని':'diabetes','మధుమేహం':'diabetes','షుగరు':'diabetes','ఆస్తమా':'asthma','ఉబ్బసం':'asthma',
   'మైగ్రేన్':'migraine','మైగ్రేను':'migraine','माइग्रेन':'migraine','క్షయ':'tuberculosis','క్యాన్సర్':'cancer',
   'థైరాయిడ్':'thyroid','కామెర్లు':'jaundice','గుండె జబ్బులు':'heart diseases','కోవిడ్':'covid 19',
