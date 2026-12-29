@@ -1,9 +1,17 @@
+import {useEffect,useRef} from 'react';
 import {useApp} from '../context/ThemeLangContext';
 import {words,labels} from '../portal';
 import Listen from '../components/Listen';
-import {Link} from 'react-router-dom';
+import {Link,useLocation} from 'react-router-dom';
 
 export default function Tests(){
+  const {state}=useLocation();
+  const target=useRef(null);
+  useEffect(()=>{
+    if(!target.current)return;
+    const frame=requestAnimationFrame(()=>target.current?.scrollIntoView({block:'center'}));
+    return ()=>cancelAnimationFrame(frame);
+  },[state?.guide]);
   const {lang}=useApp(),w=words(lang);
   const items=[
     ['lung-function-tests',w('Lung function','ఊపిరితిత్తుల పనితీరు','फेफड़ों की जाँच'),w('Spirometry measures how much air you breathe out and how quickly.','స్పైరోమెట్రీ పరీక్షలో మీరు ఎంత గాలిని ఎంత వేగంగా బయటకు వదులుతారో కొలుస్తారు.','स्पाइरोमेट्री में देखा जाता है कि आप कितनी हवा कितनी तेज़ी से बाहर निकालते हैं।')],
@@ -15,7 +23,7 @@ export default function Tests(){
   ];
   return <div className="care"><h1 className="heading">{labels[lang][3]}</h1>
     <p>{w('Explore common tests. Keep your personal reports private.','సాధారణ పరీక్షల గురించి తెలుసుకోండి. వ్యక్తిగత రిపోర్టులు పంచుకోవద్దు.','आम जाँच समझें। निजी रिपोर्ट साझा न करें।')}</p>
-    {items.map(([slug,title,body])=><details key={slug}><summary>{title}</summary><p>{body}</p>
+    {items.map(([slug,title,body])=><details key={slug} open={state?.guide===slug} ref={state?.guide===slug?target:null}><summary>{title}</summary><p>{body}</p>
       <Listen lang={lang} text={body} external/>
       <a href={'https://medlineplus.gov/lab-tests/'+slug+'/'} target="_blank" rel="noreferrer">MedlinePlus · {w('English source','ఆంగ్ల మూలం','अंग्रेज़ी स्रोत')} ↗</a></details>)}
     <Link to="/guidance">{labels[lang][1]} →</Link></div>;

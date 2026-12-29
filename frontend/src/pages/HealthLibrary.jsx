@@ -51,8 +51,10 @@ export default function HealthLibrary({diagnosis=false}) {
       const items=prepare(data.topics);
       setCatalog({date:data.date,items});
       const match=items.find(r=>r.id===initial);
+      const preset=diagnosis&&state?.condition&&items.find(r=>r.title===state.condition);
       if(match)open(match);
-      else if(question)run(question,items);
+      else if(preset)open(preset,question);
+      else if(question)run(question,diagnosis?items.filter(r=>r.diagnosis!==false):items);
     }).catch(()=>{if(!controller.signal.aborted)setError(w('Library unavailable. Retry or visit MedlinePlus below.','గ్రంథాలయం అందుబాటులో లేదు. మళ్లీ ప్రయత్నించండి.'))});
     return ()=>controller.abort();
   },[attempt]);
