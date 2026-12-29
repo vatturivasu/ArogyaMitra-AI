@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {prepare} from './src/pages/topicSearch.mjs';
-import {carePassage,guard,resolve,sectionIndex} from './src/pages/chat.mjs';
+import {carePassage,selectPassage,replyLanguage,guard,resolve,sectionIndex} from './src/pages/chat.mjs';
 const rows=prepare(['Asthma','Dengue','Fever','Cough'].map((title,id)=>({title,id,aliases:[]})));
 const article={sections:[{heading:'Symptoms',lines:['Example','Wheezing']},{heading:'Causes',lines:['Other']}]};
 const last={row:rows[0],article,section:0};
@@ -46,4 +46,37 @@ test('Care questions select management evidence and keep context',()=>{
   assert.equal(carePassage(article),undefined);
   assert.equal(guard('What should I do? I have trouble breathing'),'urgent');
   assert.equal(guard('Which inhaler should I use?'),'personal');
+});
+
+test('Look beyond the last section and decline unsupported details',()=>{
+  const doc={sections:[
+    {heading:'Overview',lines:['Introduction']},
+    {heading:'Causes',lines:['Smoke is a trigger.','Exercise can be a trigger.']},
+    {heading:'Symptoms',lines:['Wheezing']},
+    {heading:'Diagnosis',lines:['Spirometry measures airflow.']}
+  ]};
+  const prev={article:doc,row:rows[0],section:2,previous:rows[1]};
+  for(const q of ['What about smoke?','పొగ','धुआं']){
+    const hit=selectPassage(doc,q,prev,resolve(rows,q,prev));
+    assert.equal(hit.section,1);
+    assert.equal(hit.line,0);
+  }
+  const term='What does spirometry mean?';
+  assert.equal(resolve(rows,term,prev).section,3);
+  assert.equal(resolve(rows,'previous topic',prev).row.title,'Dengue');
+  assert.equal(resolve(rows,'why?',prev).row,undefined);
+  const q='What foods should I eat?';
+  assert.equal(selectPassage(doc,q,prev,resolve(rows,q,prev)).section,-1);
+  assert.equal(resolve(rows,'What about smoke?',null).row,undefined);
+  assert.equal(resolve(rows,'Asthma and dengue symptoms',prev,rows[1]).row.title,'Dengue');
+  assert.equal(guard('Should I stop taking it?'),'personal');
+});
+
+test('Requested language and passage survive a rephrasing request',()=>{
+  const ctx={...last,line:1};
+  assert.equal(replyLanguage('Explain in Telugu','en'),'te');
+  assert.equal(replyLanguage('हिंदी में','en'),'hi');
+  assert.equal(replyLanguage('in English','te'),'en');
+  assert.equal(resolve(rows,'Explain in Telugu',ctx).line,1);
+  assert.equal(resolve(rows,'Dengue symptoms',ctx).row.title,'Dengue');
 });
