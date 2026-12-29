@@ -2,7 +2,7 @@ import {useApp} from '../context/ThemeLangContext';
 import {words,labels} from '../portal';
 export default function Schemes(){
   const {lang}=useApp(),w=words(lang);
-  return <div className="care"><h1 className="heading">{labels[lang][5]}</h1>
+  return <div className="care"><h1 className="heading">{labels[lang][4]}</h1>
     <p>{w('Confirm eligibility on the official websites. No identity or income details are needed here.','అర్హతను అధికారిక వెబ్‌సైట్లలో నిర్ధారించుకోండి. ఇక్కడ గుర్తింపు లేదా ఆదాయ వివరాలు ఇవ్వవద్దు.','पात्रता आधिकारिक वेबसाइट पर जाँचें। यहाँ पहचान या आय का विवरण न दें।')}</p>
     <section className="panel"><h2>{w('Ayushman Bharat','ఆయుష్మాన్ భారత్','आयुष्मान भारत')} · PM-JAY</h2>
       <a href="https://beneficiary.nha.gov.in/">{w('Open the beneficiary portal','లబ్ధిదారుల పోర్టల్ తెరవండి','लाभार्थी पोर्टल खोलें')} ↗</a></section>

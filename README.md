@@ -1,6 +1,6 @@
 # ArogyaMitra AI
 
-A multilingual health information and appointment preparation portal built with React, FastAPI and SQLite.
+A multilingual health information portal built with React, FastAPI and SQLite.
 
 ## Health library
 
@@ -20,9 +20,9 @@ The reader tries a matching device voice, then GET /tts for public excerpts. Thi
 
 The /assistant page matches a named condition to a public MedlinePlus diagnosis or testing heading. It never infers a disease from symptoms. The page links to the original article and can play translations. Five common topics also have brief Telugu summaries if Gemini fails. These explanations are educational and have not had clinical review. The catalogue and speech still require network access.
 
-The /tests page provides multilingual introductions with MedlinePlus links. The /visit checklist keeps selections in component memory and supports printing. The schemes page links to official portals. The centers page requests geolocation only when asked. No sample eligibility estimates or fictional clinic contacts are served.
+The /tests page provides multilingual introductions with MedlinePlus links. The schemes page links to official portals. The centers page requests geolocation only when asked. No sample eligibility estimates or fictional clinic contacts are served.
 
-The previous general chat, document upload, sample schemes and sample centers API routes are retired. Old frontend /documents and /analytics bookmarks redirect to /tests and /visit. Deploy the frontend and backend together. Gemini translates public catalogue text only in this UI. Configure ENABLE_LLM=1, LLM_PROVIDER=gemini and GEMINI_API_KEY on the backend. Keep credentials out of the frontend. Run python -m unittest test_workspace test_health_library test_guidance from backend.
+The previous general chat, document upload, sample schemes and sample centers API routes are retired. Old document bookmarks redirect to medical tests. Retired routes return to Home. Deploy the frontend and backend together. Gemini translates public catalogue text only in this UI. Configure ENABLE_LLM=1, LLM_PROVIDER=gemini and GEMINI_API_KEY on the backend. Keep credentials out of the frontend. Run python -m unittest test_workspace test_health_library test_guidance from backend.
 
 ## Quick start
 
@@ -44,9 +44,9 @@ Use the Health library page or visit http://127.0.0.1:8000/docs directly.
 
 ## Two-minute walkthrough
 
-1. Use guest access and search for “What causes asthma?” Inspect the linked section and MedlinePlus source.
+1. Search directly from Home for “What causes asthma?” Inspect the linked section and MedlinePlus source.
 2. Open Health library to browse by initial. Choose a heading or listen to the excerpt.
-3. Switch to తెలుగు and choose వ్యాధి నిర్ధారణ. Try ఆస్తమాను ఎలా నిర్ధారిస్తారు? and listen to the result. Open వైద్య పరీక్షలు and prepare questions for your visit.
+3. Switch to తెలుగు and choose వ్యాధి నిర్ధారణ. Try ఆస్తమాను ఎలా నిర్ధారిస్తారు? and listen to the result. Open వైద్య పరీక్షలు and open a test guide.
 
 ## Provider setup for the separate legacy prevention API
 

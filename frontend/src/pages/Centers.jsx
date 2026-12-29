@@ -78,7 +78,7 @@ const Centers = () => {
   };
 
   return (
-    <div>
+    <div className="centers">
       <h2 style={{ color: 'var(--primary-color)', marginBottom: '1rem' }}>{t('centers')}</h2>
       
       <p className="notice">{lang==='te'?'మీ అనుమతితో 5 కి.మీ. పరిధిలోని ఆసుపత్రుల కోసం మీ స్థానం ఓపెన్‌స్ట్రీట్‌మ్యాప్‌కు పంపబడుతుంది. వెళ్లే ముందు వివరాలు నిర్ధారించుకోండి.':lang==='hi'?'अनुमति मिलने पर आपका स्थान पाँच किलोमीटर के अंदर अस्पताल खोजने के लिए OpenStreetMap Overpass को भेजा जाता है। जाने से पहले जानकारी की पुष्टि करें।':'With your permission, your coordinates are sent to OpenStreetMap’s Overpass service to find facilities within 5 km. Confirm details before travelling.'}</p>

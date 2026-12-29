@@ -1,4 +1,4 @@
-import {labels,paths} from '../portal';
+import {labels,paths,words} from '../portal';
 import React from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/ThemeLangContext';
@@ -11,6 +11,7 @@ const Navbar = () => {
   const { pathname } = useLocation();
   const token = !['/login','/signup'].includes(pathname) && localStorage.getItem('token');
 
+  React.useEffect(()=>setExpanded(false),[pathname]);
   const handleLogout = () => {
     setExpanded(false);
     localStorage.removeItem('token');
@@ -20,13 +21,14 @@ const Navbar = () => {
 
   return (
     <nav className="navbar">
-      <Link to={token ? "/" : "/login"} className="nav-brand">
-        <span lang="en">Arogya<b>Mitra</b></span><sup>AI</sup>
+      <Link to="/" onClick={()=>setExpanded(false)} className="nav-brand">
+        <img src="/mitra.svg" width="32" height="32" alt=""/><span lang="en">Arogya<b>Mitra</b></span><sup>AI</sup>
       </Link>
       
-      {token && <div id="pages" className="nav-links" data-expanded={expanded}>
+      <div id="pages" className="nav-links" data-expanded={expanded}>
+        {!token&&<Link className="mobile-login" to="/login" onClick={()=>setExpanded(false)}>{t("login")}</Link>}
         {paths.map((path,i)=><NavLink to={path} key={path} onClick={()=>setExpanded(false)}>{labels[lang][i]}</NavLink>)}
-      </div>}
+      </div>
       <div className="nav-controls">
         <select 
           aria-label="Language" className="lang-select" 
@@ -47,8 +49,9 @@ const Navbar = () => {
             <LogOut size={20} />
           </button>
         )}
-        {token && <button className="icon-btn menu-toggle" aria-label="Menu" aria-controls="pages" aria-expanded={expanded}
-          onClick={()=>setExpanded(!expanded)}>{expanded?<X size={20}/>:<Menu size={20}/>}</button>}
+        {!token&&pathname!=='/login'&&<Link className="sign-in" to="/login" onClick={()=>setExpanded(false)}>{words(lang)('Sign in','లాగిన్','लॉग इन')}</Link>}
+        <button className="icon-btn menu-toggle" aria-label="Menu" aria-controls="pages" aria-expanded={expanded}
+          onClick={()=>setExpanded(!expanded)}>{expanded?<X size={20}/>:<Menu size={20}/>}</button>
       </div>
     </nav>
   );
