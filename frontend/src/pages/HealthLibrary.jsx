@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Listen from '../components/Listen';
 import {useTranslation} from './useTranslation';
 import {words,saved,remember,labels as nav} from '../portal';
-import { Link } from 'react-router-dom';
+import { Link,useLocation } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight, Search, Mic, MicOff, FileSearch, MapPin, Landmark, X } from 'lucide-react';
 import axios from 'axios';
 import { useApp } from '../context/ThemeLangContext';
@@ -24,14 +24,16 @@ export default function HealthLibrary({diagnosis=false}) {
   const hint=diagnosis?words(lang)('Condition name','వ్యాధి పేరు','बीमारी का नाम'):defaultHint;
   const [catalog,setCatalog]=useState(null);
   const [attempt,retry]=useState(0);
-  const [query,type]=useState('');
+  const {state}=useLocation();
+  const question=state?.question||'';
+  const [query,type]=useState(question);
   const [submitted,submit]=useState('');
   const [article,setArticle]=useState(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [selected,select]=useState(0);
   const [browse,setBrowse]=useState(false);
-  const [letter,setLetter]=useState('');
+  const [letter,setLetter]=useState(state?.letter||'');
   const [listening,listen]=useState(false);
   const [speechError,warn]=useState('');
   const w=words(lang);
@@ -50,6 +52,7 @@ export default function HealthLibrary({diagnosis=false}) {
       setCatalog({date:data.date,items});
       const match=items.find(r=>r.id===initial);
       if(match)open(match);
+      else if(question)run(question,items);
     }).catch(()=>{if(!controller.signal.aborted)setError(w('Library unavailable. Retry or visit MedlinePlus below.','గ్రంథాలయం అందుబాటులో లేదు. మళ్లీ ప్రయత్నించండి.'))});
     return ()=>controller.abort();
   },[attempt]);
@@ -101,12 +104,12 @@ export default function HealthLibrary({diagnosis=false}) {
     }catch{setError(w('Could not load that article. Please try again.','వ్యాసం తెరవలేదు. మళ్లీ ప్రయత్నించండి.'))}
     finally{setBusy(false);requestAnimationFrame(()=>output.current?.scrollIntoView({block:'nearest'}))}
   }
-  function run(raw){
+  function run(raw,items=rows){
     const q=raw.trim();
-    if(!catalog||busy||!q)return;
+    if(!items.length||busy||!q)return;
     const localIndex=titles.lines?.findIndex(v=>v.trim()===q);
     if(localIndex>=0&&directory[localIndex]){open(directory[localIndex],q);return}
-    const found=search(rows,q);
+    const found=search(items,q);
     if(found.length && (found.length===1||found[0].score===1000||(found[0].score>=500&&found[1].score<500))){
       open(found[0],q);return;
     }
@@ -138,9 +141,9 @@ export default function HealthLibrary({diagnosis=false}) {
     {diagnosis&&!submitted&&!browse&&<div className="care-guide"><Link to="/tests">{w('What does a blood test measure?','రక్త పరీక్షలో ఏమి కొలుస్తారు?','खून की जाँच में क्या मापा जाता है?')} →</Link></div>}
     <div className="lib-grid">
       <div className="lib-body">
-        {diagnosis&&!submitted&&!browse&&<section className="panel"><h2>{w('Before your visit','వైద్యుడిని కలిసే ముందు','डॉक्टर से मिलने से पहले')}</h2>
-          <p className="diagnosis-note">{w('Which tests might help? What will the results tell us? When should I return?','ఏ పరీక్షలు ఉపయోగపడతాయి? ఫలితాల ద్వారా ఏమి తెలుస్తుంది? మళ్లీ ఎప్పుడు రావాలి?','कौन सी जाँच उपयोगी है? नतीजों से क्या पता चलेगा? कब लौटना चाहिए?')}</p>
-          <Link to="/visit">{nav[lang][4]} →</Link></section>}
+        {diagnosis&&!submitted&&!browse&&<section className="panel"><h2>{w('Explore by condition','వ్యాధి ప్రకారం చూడండి','बीमारी के अनुसार देखें')}</h2>
+          <p className="diagnosis-note">{w('Choose a condition to read the diagnosis section from MedlinePlus, hear it aloud or check the original article.','వ్యాధిని ఎంచుకుని నిర్ధారణ గురించి చదవండి, వినండి లేదా అసలు వ్యాసం చూడండి.','बीमारी चुनें और निदान की जानकारी पढ़ें, सुनें या मूल लेख देखें।')}</p>
+          <button className="btn-primary" disabled={!catalog} onClick={()=>{clear();setLetter('A');setBrowse(true)}}>{w('Browse A–Z','జాబితా చూడండి','सूची देखें')} <ArrowRight size={17}/></button></section>}
         <div aria-live="polite" ref={output} className="result">
           {error&&<p role="alert">{error} {!catalog&&<button onClick={()=>{setError('');retry(attempt+1)}}>{w('Retry','మళ్లీ ప్రయత్నించండి')}</button>}</p>}
           {busy&&<p>{w('Opening topic…','అంశం తెరుస్తున్నాం…')}</p>}
@@ -180,7 +183,7 @@ export default function HealthLibrary({diagnosis=false}) {
       </div>
       <aside>
         <h2>{tools}</h2>
-        {diagnosis&&<><Link to="/guidance"><Search size={20}/>{nav[lang][1]} →</Link><Link to="/visit"><FileSearch size={20}/>{nav[lang][4]} →</Link></>}
+        {diagnosis&&<><Link to="/guidance"><Search size={20}/>{nav[lang][1]} →</Link></>}
         {[[FileSearch,'tests',nav[lang][3],w('Understand common tests','పరీక్షల గురించి తెలుసుకోండి','जाँच समझें')],[Landmark,'schemes',t('schemes'),w('Visit official portals','అధికారిక పోర్టల్స్ చూడండి','आधिकारिक वेबसाइट देखें')],[MapPin,'centers',t('centers'),w('Find local hospitals and clinics','దగ్గరలోని ఆసుపత్రులు చూడండి')]].map(([Icon,url,name,desc])=>
           <Link key={url} to={'/'+url}><Icon size={20}/><span>{name}<small>{desc}</small></span><ArrowRight size={16}/></Link>)}
         <section><h3>{w('About this library','ఈ గ్రంథాలయం గురించి')}</h3>

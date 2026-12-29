@@ -1,29 +1,53 @@
+import {useState} from 'react';
+import {Link,useNavigate} from 'react-router-dom';
+import {ArrowRight,Search,Stethoscope,FlaskConical,MapPin,Landmark} from 'lucide-react';
 import {useTranslation} from './useTranslation';
-import {useEffect,useState} from 'react';
-import {Link} from 'react-router-dom';
-import {ArrowUpRight,BookOpen,Stethoscope,FlaskConical,ClipboardList,MapPin,Landmark} from 'lucide-react';
 import {useApp} from '../context/ThemeLangContext';
-import {words,server,labels,paths,saved} from '../portal';
+import {words,labels,paths,saved} from '../portal';
+import Scope from '../components/Scope';
 
 export default function Home(){
-  const {lang}=useApp(),w=words(lang);
-  const [count,set]=useState(null);
-  useEffect(()=>{fetch(server+'/library/topics').then(r=>r.json()).then(d=>set(d.topics.length)).catch(()=>set(null))},[]);
+  const {lang}=useApp(),w=words(lang),go=useNavigate();
+  const [query,setQuery]=useState('');
+  const [,refresh]=useState(0);
   const missing=[...new Set([...saved('bookmarks'),...saved('recent')].filter(r=>!r[lang]).map(r=>r.id))];
   const localized=useTranslation(lang,missing);
-  const cards=[
-    [2,Stethoscope,w('See how doctors diagnose a condition.','వైద్యులు వ్యాధిని ఎలా నిర్ధారిస్తారో తెలుసుకోండి.','जानें कि डॉक्टर बीमारी कैसे पहचानते हैं।')],
-    [1,BookOpen,w('Read or listen to public health articles.','ఆరోగ్య వ్యాసాలను చదవండి లేదా వినండి.','स्वास्थ्य लेख पढ़ें या सुनें।')],
-    [3,FlaskConical,w('Understand common tests and lab reports.','వైద్య పరీక్షలు, రిపోర్టుల గురించి తెలుసుకోండి.','आम जाँच और रिपोर्ट समझें।')],
-    [4,ClipboardList,w('Prepare questions for your appointment.','వైద్యుడిని అడగాల్సిన ప్రశ్నలు సిద్ధం చేసుకోండి.','डॉक्टर से पूछने के लिए सवाल चुनें।')],
-    [5,Landmark,w('Find official health benefit portals.','ఆరోగ్య పథకాల అధికారిక వెబ్‌సైట్లు చూడండి.','स्वास्थ्य योजना की आधिकारिक साइट देखें।')],
-    [6,MapPin,w('Find clinics near you.','సమీప ఆసుపత్రులను కనుగొనండి.','नजदीकी अस्पताल खोजें।')]
+  const tools=[
+    [2,Stethoscope,w('How doctors identify a condition','వ్యాధిని ఎలా నిర్ధారిస్తారో తెలుసుకోండి','डॉक्टर बीमारी कैसे पहचानते हैं')],
+    [3,FlaskConical,w('What common tests measure','పరీక్షల్లో ఏమి కొలుస్తారో తెలుసుకోండి','आम जाँच क्या मापती हैं')],
+    [4,Landmark,w('Government benefits and support','ప్రభుత్వ ప్రయోజనాలు, సహాయం','सरकारी लाभ और सहायता')],
+    [5,MapPin,w('Hospitals and clinics near you','మీ దగ్గర్లోని ఆసుపత్రులు, క్లినిక్‌లు','आसपास के अस्पताल और क्लिनिक')]
   ];
-  return <><span className="kicker">{w('Community health','సమాజ ఆరోగ్యం','सामुदायिक स्वास्थ्य')}</span>
-    <h1 className="heading">{w('Health information in your language','మీ భాషలో ఆరోగ్య సమాచారం','आपकी भाषा में स्वास्थ्य जानकारी')}</h1>
-    <div className="hub">{cards.map(([i,Icon,desc])=><Link key={i} to={paths[i]}>
-      <Icon/><h2>{labels[lang][i]}</h2><p>{desc}</p>
-      {i===1&&count&&<strong>{count.toLocaleString()} {w('topics','అంశాలు','विषय')}</strong>}<ArrowUpRight size={18}/></Link>)}</div>
-    {['bookmarks','recent'].map((key,i)=><section className="shelf" key={key}><h2>{i?w('Recently viewed','ఇటీవల చూసినవి','हाल में देखे गए'):w('Saved topics','దాచిన అంశాలు','सहेजे गए विषय')}</h2>
-      {saved(key).length?saved(key).map(r=><Link key={r.id} to={'/guidance?topic='+r.id}>{r[lang]||localized.lines?.[missing.indexOf(r.id)]||r.en}</Link>):<small>{w('No topics yet in this tab.','ఈ ట్యాబ్‌లో ఇంకా అంశాలు లేవు.','अभी कोई विषय नहीं।')}</small>}</section>)}</>;
+  const examples=[w('Asthma','ఆస్తమా','अस्थमा'),w('Diabetes','మధుమేహం','मधुमेह'),w('Dengue','డెంగ్యూ','डेंगू'),w('Migraine','మైగ్రేన్','माइग्रेन')];
+  const search=q=>go('/guidance',{state:{question:q.trim()}});
+  const hint=w('Search health topics','వ్యాధి పేరు రాయండి','बीमारी का नाम लिखें');
+  return <>
+    <section className="mast">
+      <div className="wrap">
+        <Scope/>
+        <div className="intro">
+          <h1>{w('Health information','ఆరోగ్య సమాచారం','स्वास्थ्य जानकारी')}<br/><em>{w('in your language.','మీ భాషలో.','आपकी भाषा में।')}</em></h1>
+          <form className="home-search" role="search" onSubmit={e=>{e.preventDefault();search(query)}}>
+            <Search size={22}/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} aria-label={hint} placeholder={hint} maxLength={240}/>
+            <button>{w('Search','వెతకండి','खोजें')}<ArrowRight size={18}/></button>
+          </form>
+          <div className="try">{w('Try','ఉదాహరణలు','उदाहरण')}{examples.map(q=><button key={q} onClick={()=>search(q)}>{q}</button>)}</div>
+        </div>
+      </div>
+    </section>
+    <div className="wrap">
+      <section className="shortcuts">{tools.map(([i,Icon,desc])=><Link key={i} to={paths[i]}>
+        <Icon size={29} strokeWidth={1.7}/><ArrowRight size={19}/>
+        <h2>{labels[lang][i]}</h2><p>{desc}</p>
+      </Link>)}</section>
+      <section className="az">
+        <div><h2>{w('Health topics A–Z','ఆరోగ్య అంశాలు A–Z','स्वास्थ्य विषय A–Z')}</h2>
+        <Link to="/guidance">{w('Browse library','గ్రంథాలయం చూడండి','पुस्तकालय देखें')} <ArrowRight size={17}/></Link></div>
+        <div className="alphabet">{[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'].map(l=><Link key={l} to="/guidance" state={{letter:l}}>{l}</Link>)}</div>
+      </section>
+      {['bookmarks','recent'].map((key,i)=>saved(key).length>0&&<section className="shelf" key={key}><h2>{i?w('Recently viewed','ఇటీవల చూసినవి','हाल में देखे गए'):w('Saved topics','దాచిన అంశాలు','सहेजे गए विषय')}</h2>
+        <button className="clear-shelf" onClick={()=>{sessionStorage.removeItem(key);refresh(n=>n+1)}}>{w('Clear','తొలగించండి','हटाएँ')}</button>
+        {saved(key).map(r=><Link key={r.id} to={'/guidance?topic='+r.id}>{r[lang]||localized.lines?.[missing.indexOf(r.id)]||r.en}</Link>)}</section>)}
+    </div>
+  </>;
 }

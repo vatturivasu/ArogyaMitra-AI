@@ -18,5 +18,5 @@ export default function Tests(){
     {items.map(([slug,title,body])=><details key={slug}><summary>{title}</summary><p>{body}</p>
       <Listen lang={lang} text={body} external/>
       <a href={'https://medlineplus.gov/lab-tests/'+slug+'/'} target="_blank" rel="noreferrer">MedlinePlus · {w('English source','ఆంగ్ల మూలం','अंग्रेज़ी स्रोत')} ↗</a></details>)}
-    <Link to="/visit">{labels[lang][4]} →</Link></div>;
+    <Link to="/guidance">{labels[lang][1]} →</Link></div>;
 }
