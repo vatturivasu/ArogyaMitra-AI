@@ -21,11 +21,9 @@
 .starters button:hover,.filters button:hover{background:var(--soft);border-color:var(--primary-color)}
 .services-home{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative;margin-top:-30px}
 .services-home a{border:1px solid var(--border);background:var(--card-bg);border-radius:17px;padding:21px;color:var(--ink);box-shadow:0 3px 12px #14383a04}
-.services-home a>span{display:inline-grid;place-items:center;width:43px;height:43px;border-radius:14px;color:#146c5f;background:#ddf4ec}
-.services-home a:nth-child(2)>span{color:#425da0;background:#e6edff}
-.services-home a:nth-child(3)>span{color:#8b5420;background:#fff1d8}
-.services-home a:nth-child(4)>span{color:#924764;background:#fae6ee}
-.services-home a>svg{float:right;margin-top:4px;color:var(--muted)}
+.services-home .service-mark{display:inline-block;vertical-align:top;width:48px;height:48px}
+[data-theme=dark] .service-mark{--lens:#69dbcb;--tube:#91adff}
+.services-home a>svg:nth-child(2){float:right;margin-top:4px;color:var(--muted)}
 .services-home a:hover{border-color:var(--primary-color);text-decoration:none}
 .services-home h2{font-size:1.12rem;font-weight:600;margin:18px 0 6px}
 .services-home p{font-weight:400;font-size:.91rem;line-height:1.5}
@@ -54,7 +52,7 @@
  .starters button,.filters button{font-size:.79rem;padding:7px 10px}
  .services-home{gap:10px;margin-top:-22px}
  .services-home a{padding:14px 12px}
- .services-home a>span{width:36px;height:36px;border-radius:11px}
+ .services-home .service-mark{width:42px;height:42px}
  .services-home h2{font-size:1rem;margin:13px 0 4px}
  .services-home p{font-size:.81rem}
  .questions,.shelf{margin-top:28px}

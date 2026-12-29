@@ -1,6 +1,7 @@
+import {HeartLens,SampleTube,LeafShield,ClinicPin} from '../components/ServiceMarks';
 import {useState,useRef,useEffect} from 'react';
 import {Link,useNavigate} from 'react-router-dom';
-import {ArrowRight,ArrowUpRight,BookOpen,Mic,MicOff,Stethoscope,FlaskConical,MapPin,Landmark} from 'lucide-react';
+import {ArrowRight,ArrowUpRight,BookOpen,Mic,MicOff} from 'lucide-react';
 import {useTranslation} from './useTranslation';
 import {useApp} from '../context/ThemeLangContext';
 import {words,labels,paths,saved} from '../portal';
@@ -13,10 +14,10 @@ export default function Home(){
   const missing=[...new Set([...saved('bookmarks'),...saved('recent')].filter(r=>!r[lang]).map(r=>r.id))];
   const localized=useTranslation(lang,missing);
   const tools=[
-    [2,Stethoscope,w('How doctors identify a condition','వ్యాధిని ఎలా నిర్ధారిస్తారో తెలుసుకోండి','डॉक्टर बीमारी कैसे पहचानते हैं')],
-    [3,FlaskConical,w('What common tests measure','పరీక్షల్లో ఏమి కొలుస్తారో తెలుసుకోండి','आम जाँच क्या मापती हैं')],
-    [4,Landmark,w('Government benefits and support','ప్రభుత్వ ప్రయోజనాలు, సహాయం','सरकारी लाभ और सहायता')],
-    [5,MapPin,w('Hospitals and clinics near you','మీ దగ్గర్లోని ఆసుపత్రులు, క్లినిక్‌లు','आसपास के अस्पताल और क्लिनिक')]
+    [2,HeartLens,w('How doctors identify a condition','వ్యాధిని ఎలా నిర్ధారిస్తారో తెలుసుకోండి','डॉक्टर बीमारी कैसे पहचानते हैं')],
+    [3,SampleTube,w('What common tests measure','పరీక్షల్లో ఏమి కొలుస్తారో తెలుసుకోండి','आम जाँच क्या मापती हैं')],
+    [4,LeafShield,w('Government benefits and support','ప్రభుత్వ ప్రయోజనాలు, సహాయం','सरकारी लाभ और सहायता')],
+    [5,ClinicPin,w('Hospitals and clinics near you','మీ దగ్గర్లోని ఆసుపత్రులు, క్లినిక్‌లు','आसपास के अस्पताल और क्लिनिक')]
   ];
   const [group,choose]=useState(0);
   const [speaking,setSpeaking]=useState(false);
@@ -86,7 +87,7 @@ export default function Home(){
     </section>
     <div className="home-body">
       <section className="services-home">{tools.map(([i,Icon,desc])=><Link key={i} to={paths[i]}>
-        <span><Icon size={23}/></span><ArrowUpRight size={19}/>
+        <Icon/><ArrowUpRight size={19}/>
         <h2>{labels[lang][i]}</h2><p>{desc}</p>
       </Link>)}</section>
       <section className="questions">
