@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import axios from 'axios';
 import {server,words} from '../portal';
 import {prepare} from './topicSearch.mjs';
-import {guard,resolve,sectionIndex} from './chat.mjs';
+import {carePassage,guard,resolve,sectionIndex} from './chat.mjs';
 import Listen from '../components/Listen';
 
 export function useHealthChat(lang){
@@ -40,29 +40,34 @@ export function useHealthChat(lang){
       }
       const {row,style}=plan;
       const article=prev?.row.id===row.id?prev.article:(await axios.get(server+'/library/topics/'+row.id,opts)).data;
-      const section=sectionIndex(article,q,prev,plan),passage=article.sections[section];
+      const focus=plan.care?carePassage(article,prev?.row.id===row.id?prev:null):null;
+      const section=plan.care?(focus?.section??-1):sectionIndex(article,q,prev,plan);
+      const passage=article.sections[section];
+      if(focus)plan.line=focus.line;
       const source={title:article.title,url:article.url};
       if(!passage){
         last.current={article,row,section:0};
         return done({...source,answer:w('This article has no separate section for that question. Check the original or ask about a different topic.','ఈ ప్రశ్నకు ప్రత్యేక విభాగం లేదు. మూల వ్యాసం చూడండి లేదా మరో అంశం అడగండి.','इस सवाल पर अलग अनुभाग नहीं है। मूल लेख देखें या दूसरा विषय पूछें।')});
       }
       last.current={article,row,section,line:plan.line};
-      try{
-        const {data}=await axios.post(server+'/library/explain',{topic:row.id,section,style,language:lang,line:plan.line},opts);
-        if(!data.answer||!data.quote)throw Error();
-        done({...source,answer:data.answer,quote:data.quote,ai:true});
-      }catch{
-        if(signal.aborted)return;
-        let lines=passage.lines,readLang='en';
-        if(lang!=='en'){
-          try{
-            const {data}=await axios.post(server+'/library/translate',{ids:[row.id],section,language:lang},opts);
-            const translated=data.strings.slice(1+article.sections.length);
-            if(translated.length===lines.length){lines=translated;readLang=lang}
-          }catch{/* Keep the original when translation is unavailable. */}
-        }
-        done({...source,readLang,answer:lines[plan.line]||lines.join(' '),excerpt:true});
+      // For care requests show published evidence directly, never generated treatment advice.
+      if(!plan.care){
+        try{
+          const {data}=await axios.post(server+'/library/explain',{topic:row.id,section,style,language:lang,line:plan.line},opts);
+          if(!data.answer||!data.quote)throw Error();
+          return done({...source,answer:data.answer,quote:data.quote,ai:true});
+        }catch{/* Fall through to the source excerpt. */}
       }
+      if(signal.aborted)return;
+      let lines=passage.lines,readLang='en';
+      if(lang!=='en'){
+        try{
+          const {data}=await axios.post(server+'/library/translate',{ids:[row.id],section,language:lang},opts);
+          const translated=data.strings.slice(1+article.sections.length);
+          if(translated.length===lines.length){lines=translated;readLang=lang}
+        }catch{/* Keep the original when translation is unavailable. */}
+      }
+      done({...source,readLang,answer:lines[plan.line]||lines.join(' '),excerpt:true,care:plan.care});
     }catch{
       done({answer:w('The library is unavailable. Please try again.','గ్రంథాలయం అందుబాటులో లేదు. మళ్లీ ప్రయత్నించండి.','पुस्तकालय उपलब्ध नहीं है। फिर प्रयास करें।'),retry:true});
     }finally{
@@ -86,7 +91,7 @@ export function Conversation({chat,lang}){
         <div className="user-line" dir="auto">{t.q}</div>
         <div className={'guide-line'+(t.urgent?' urgent':'')}>
           {t.ai&&<small>{w('Gemini explanation · Check the source','జెమినీ వివరణ · మూలం చూడండి','Gemini का स्पष्टीकरण · स्रोत जाँचें')}</small>}
-          {t.excerpt&&<small>{w('AI explanation unavailable · Source excerpt','ఏఐ వివరణ అందుబాటులో లేదు · మూల పాఠ్యం','एआई स्पष्टीकरण उपलब्ध नहीं · मूल अंश')} · {t.readLang==='en'?'English':t.readLang==='te'?'తెలుగు':'हिन्दी'}</small>}
+          {t.excerpt&&<small>{t.care?t.title+' · '+(t.readLang==='en'?'General care · Source excerpt':w('General care','సాధారణ సంరక్షణ · యంత్ర అనువాదం','सामान्य देखभाल · मशीन अनुवाद')):w('AI explanation unavailable · Source excerpt','ఏఐ వివరణ అందుబాటులో లేదు · మూల పాఠ్యం','एआई स्पष्टीकरण उपलब्ध नहीं · मूल अंश')} · {t.readLang==='en'?'English':t.readLang==='te'?'తెలుగు':'हिन्दी'}</small>}
           <p lang={t.readLang||t.lang}>{t.answer||w('Looking up the source…','సమాచారం వెతుకుతున్నాం…','स्रोत खोज रहे हैं…')}</p>
           {t.urgent&&<a href="tel:112">112 · {w('India','భారతదేశం','भारत')}</a>}
           {t.quote&&<details><summary>{w('Supporting text','ఆధార వాక్యం','स्रोत का अंश')}</summary><p lang="en">{t.quote}</p></details>}
